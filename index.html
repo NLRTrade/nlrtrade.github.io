@@ -89,7 +89,14 @@ header.top .wrap{display:flex;align-items:center;gap:8px 18px;min-height:56px;fl
 .tray .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;padding-top:14px;padding-bottom:14px}
 .tray .num{font-size:22px}
 .tray small{display:block;font-size:12px;opacity:.7}
-.tray .btn{margin-left:auto;background:var(--g);border-color:var(--g);color:#fff}
+.tray .tb{margin-left:auto;display:flex;gap:10px}.tray .btn{background:var(--g);border-color:var(--g);color:#fff}.tray .btn.ghost{background:transparent;color:var(--bg);border-color:var(--bg)}
+#cv{max-width:min(860px,96vw)}#cv .cvb{padding:20px 22px;display:grid;gap:12px}#cv h2{font-size:24px;margin:0}
+#cvL{display:grid;grid-auto-rows:max-content;gap:12px;max-height:62vh;overflow:auto}
+.cvo{border:1px solid var(--line);border-radius:12px;overflow:hidden}.cvo>header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;background:var(--mist)}.cvo>header b{flex:1;min-width:160px}.cvo>header small{display:block;font-weight:400;font-size:12px;color:var(--mut)}
+.cvs{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:6px 12px;padding:10px 12px;border-top:1px solid var(--line);align-items:start}.cvs .th{width:56px;height:56px}.cvs h4{margin:0;font-size:14px}.cvs .meta{font-size:12px}.cvs .r{text-align:right;font-size:13px;white-space:nowrap}.cvs .r b{display:block;font:500 16px 'Space Grotesk'}
+.cvs .sizes{grid-column:2/4;margin-top:0}#cv .sz{display:block;gap:0;color:inherit;font-size:12px}#cv .sz input{display:block;width:100%;box-sizing:border-box;border:0;border-top:1px solid var(--line);border-radius:0;padding:5px 0;font-size:16px;text-align:center;background:transparent}#cv .sz input:not(:placeholder-shown){background:var(--mist);font-weight:600}
+.lk{background:none;border:0;padding:0;color:var(--gi);cursor:pointer;font:inherit;font-size:13px;text-decoration:underline}.cvt{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;font-size:15px}.cvt .acts{display:flex;gap:10px}
+.st.flash,.tbl tr.flash td{animation:fl 1.6s}@keyframes fl{0%,40%{box-shadow:0 0 0 3px var(--g)}100%{box-shadow:none}}
 dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
 dialog form{padding:24px;display:grid;gap:14px}
@@ -152,6 +159,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:20px;padding-b
 <div class="dacts"><button class="btn ghost" type="button" id="bClear">Clear cart</button><button class="btn ghost" type="button" id="bCancel">Close</button><button class="btn ghost" type="button" id="bCopy">Copy as table</button><button class="btn" type="button" id="bDl">Download Excel</button></div>
 <p class="note" id="bHow"></p>
 </form></dialog>
+<dialog id="cv" aria-labelledby="cvT"><div class="cvb"><h2 id="cvT">Your cart</h2><div id="cvL"></div><div class="cvt"><strong id="cvTot"></strong><div class="acts"><button class="btn ghost" type="button" id="cvX">Close</button><button class="btn" type="button" id="cvGo">Review and download</button></div></div></div></dialog>
 <dialog id="lb" aria-label="Photo"><img id="lbI" alt=""><p id="lbC"></p><div style="display:flex;justify-content:flex-end"><button class="btn ghost" type="button" id="lbX">Close</button></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -304,7 +312,7 @@ function tray(){
   let t=$('#tray');
   if(!t){t=document.createElement('div');t.id='tray';t.className='tray';document.body.append(t)}
   const C=cart(),T=cTot(C),o=findO(),it=o&&C.find(x=>x.o.id===o.id),w=it&&!it.all?moqMsg(o,it.u):'';
-  t.innerHTML=`<div class="wrap"><div><span class="num">${fmt(T.u)}</span><small>units in your cart</small></div><div><span class="num">${fmt(T.n)}</span><small>styles</small></div><div><span class="num">${C.length}</span><small>${C.length===1?'offer':'offers'}</small></div><div><span class="num">${usd0(T.v)}${T.open?'+':''}</span><small>at offer price</small></div><button class="btn" id="review">Review and download</button>${w?`<div class="warn">${w}</div>`:''}</div>`;
+  t.innerHTML=`<div class="wrap"><div><span class="num">${fmt(T.u)}</span><small>units in your cart</small></div><div><span class="num">${fmt(T.n)}</span><small>styles</small></div><div><span class="num">${C.length}</span><small>${C.length===1?'offer':'offers'}</small></div><div><span class="num">${usd0(T.v)}${T.open?'+':''}</span><small>at offer price</small></div><div class="tb"><button class="btn ghost" id="viewCart">View cart</button><button class="btn" id="review">Review and download</button></div>${w?`<div class="warn">${w}</div>`:''}</div>`;
   t.classList.toggle('show',T.u>0);document.body.classList.toggle('hascart',T.u>0);
 }
 function openCart(){
@@ -320,6 +328,33 @@ function openCart(){
   if(!d.open)d.showModal();
 }
 const rmOffer=id=>{delete bid[id];delete LOT[id];tray();const o=findO();if(o&&o.id===id)offer(o);openCart()};
+
+// ===== View cart: every pick across offers, editable in place =====
+const cvTot=()=>{const C=cart(),T=cTot(C);$('#cvTot').textContent=C.length?`${fmt(T.u)} units · ${pl(T.n,'style')} · ${pl(C.length,'offer')} · ${usd0(T.v)}${T.open?' + whole lot':''}`:'Your cart is empty.';$('#cvGo').disabled=!C.length;return C};
+function viewCart(){
+  const C=cart(),d=$('#cv');
+  $('#cvL').innerHTML=C.length?C.map(x=>{const o=x.o;
+    const head=`<header><b>${esc(o.title)}<small>${esc(o.region==='On hand'?'On hand':'Offer '+o.ref+' · '+o.region)}</small></b><span data-ot="${esc(o.id)}">${fmt(x.u)} units${x.v!=null?' · '+usd0(x.v):''}</span><button type="button" class="lk" data-go="${esc(o.id)}">Open offer</button><button type="button" class="rm" data-crm="${esc(o.id)}">Remove</button></header>`;
+    if(x.all)return `<section class="cvo">${head}<div class="cvs"><div class="th none"></div><div><h4>Whole lot · ${pl(o.styleCount,'style')}</h4><div class="meta">Every style and size in this offer.</div></div><div class="r"><b>${fmt(x.u)}</b>units</div></div></section>`;
+    const m=bid[o.id]||{};
+    return `<section class="cvo">${head}${Object.keys(m).filter(i=>o.styles[i]&&Object.values(m[i]).some(v=>v>0)).map(i=>{const st=o.styles[i],mine=m[i],u=Object.values(mine).reduce((a,v)=>a+(+v||0),0);
+      return `<div class="cvs" data-co="${esc(o.id)}" data-ci="${i}">${thumb(st,i)}<div><h4>${esc(st.d)}</h4><div class="meta">${esc(st.s)}${st.c?' · '+esc(st.c):''} · ${esc(st.g)} · ${usd(st.p)}</div>
+        <button type="button" class="lk" data-go="${esc(o.id)}" data-gi="${i}">Show on page</button> · <button type="button" class="lk" data-cri="${i}" data-cro="${esc(o.id)}">Remove</button></div>
+        <div class="r" data-su><b>${fmt(u)}</b>${usd0(u*st.p)}</div>
+        <div class="sizes">${st.sz.map(([z,q],k)=>`<label class="sz"><span>${esc(z)}</span><em>${fmt(q)}</em><input inputmode="numeric" data-k="${k}" data-max="${q}" placeholder="–" value="${mine[k]||''}" aria-label="Units wanted, ${esc(st.s)} size ${esc(z)}"></label>`).join('')}</div></div>`}).join('')}</section>`}).join(''):'<p class="note">Nothing in your cart yet. Enter units under any size, or add a whole lot.</p>';
+  cvTot();
+  if(!d.open)d.showModal();
+}
+const cvSync=()=>{const C=cvTot();for(const h of document.querySelectorAll('#cvL [data-ot]')){const x=C.find(c=>c.o.id===h.dataset.ot);h.textContent=x?`${fmt(x.u)} units${x.v!=null?' · '+usd0(x.v):''}`:'0 units'}tray()};
+function jumpTo(id,i){
+  const o=D.offers.find(x=>x.id===id);if(!o)return;
+  $('#cv').close();
+  filt={g:'All',q:'',sort:filt.sort||'units',o:o.id,view:filt.view};
+  if(location.hash.slice(1)!==slug(o.id))location.hash=slug(o.id);else offer(o);
+  if(i==null)return;
+  const t0=Date.now(),f=()=>{const el=document.querySelector(`#list [data-i="${i}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}else if(Date.now()-t0<1500)requestAnimationFrame(f)};
+  setTimeout(f,60);
+}
 
 function route(){
   for(const d of document.querySelectorAll('dialog[open]'))d.close();
@@ -357,7 +392,23 @@ app.addEventListener('input',e=>{
   tray(o);
 });
 app.addEventListener('change',e=>{if(e.target.id==='sort'){filt.sort=e.target.value;const o=findO();o&&renderStyles(o)}});
-document.addEventListener('click',e=>{if(e.target.id==='review')openCart()});
+document.addEventListener('click',e=>{if(e.target.id==='review')openCart();if(e.target.id==='viewCart')viewCart()});
+$('#cvX').onclick=()=>$('#cv').close();
+$('#cvGo').onclick=()=>{$('#cv').close();openCart()};
+$('#cv').addEventListener('close',()=>{const o=findO();if(o&&$('#list'))renderStyles(o);tray()});
+$('#cvL').addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){jumpTo(g.dataset.go,g.dataset.gi);return}
+  const r=e.target.closest('[data-crm]');if(r){delete bid[r.dataset.crm];delete LOT[r.dataset.crm];tray();viewCart();return}
+  const ri=e.target.closest('[data-cri]');if(ri){const b=bid[ri.dataset.cro];if(b)delete b[ri.dataset.cri];tray();viewCart();return}
+  const z=e.target.closest('[data-zoom]');if(z){const row=z.closest('[data-co]'),o=D.offers.find(x=>x.id===row.dataset.co);zoom(o,+z.dataset.zoom)}
+});
+$('#cvL').addEventListener('input',e=>{
+  const inp=e.target.closest('.sz input');if(!inp)return;const row=inp.closest('[data-co]'),o=D.offers.find(x=>x.id===row.dataset.co),i=row.dataset.ci,st=o.styles[i];
+  let v=inp.value.replace(/\D/g,'');if(+v>+inp.dataset.max){v=inp.dataset.max;toast('Capped at the '+fmt(v)+' units available in that size.')}
+  inp.value=v;const m=((bid[o.id]??={})[i]??={});if(+v)m[inp.dataset.k]=+v;else delete m[inp.dataset.k];
+  const u=Object.values(m).reduce((a,x)=>a+(+x||0),0);row.querySelector('[data-su]').innerHTML=`<b>${fmt(u)}</b>${usd0(u*st.p)}`;
+  cvSync();
+});
 $('#dlgSum').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r)rmOffer(r.dataset.rm)});
 $('#bClear').onclick=()=>{const b=$('#bClear');if(b.textContent==='Clear cart'){b.textContent='Click again to clear everything';return}bid={};LOT={};tray();const o=findO();if(o)offer(o);$('#dlg').close();toast('Cart cleared.')};
 $('#bCo').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
