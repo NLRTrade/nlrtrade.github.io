@@ -344,7 +344,7 @@ app.addEventListener('click',e=>{
   if(e.target.id==='viewT'){filt.view=filt.view==='table'?'':'table';offer(o);return}
   const rq=e.target.closest('[data-req]'); if(rq){rq.disabled=true;toast('Ask your NLR contact for a photo of '+o.styles[rq.dataset.req].s+'.');return}
   if(e.target.id==='takeAll'){if(LOT[o.id])delete LOT[o.id];else LOT[o.id]=1;const y=scrollY;offer(o);scrollTo(0,y);toast(LOT[o.id]?'Whole lot added to your cart.':'Whole lot removed from your cart.');return}
-  if(e.target.id==='dl')toast('Ask your NLR contact for the full manifest.');
+  if(e.target.id==='dl'){const b=e.target;if(b.disabled)return;b.disabled=true;const t=b.textContent;b.textContent='Building manifest…';manifestXlsx(o).then(async x=>{if(!REMOTE&&dl)await dl.save({filename:x.name,data:x.blob});else saveFile(x.name,x.blob);toast('Saved '+x.name)}).catch(err=>toast(String(err))).finally(()=>{b.disabled=false;b.textContent=t});return}
 });
 app.addEventListener('input',e=>{
   const o=findO(); if(!o)return;
@@ -478,6 +478,63 @@ async function bidXlsx(ref){
   const buf=await wb.xlsx.writeBuffer();
   const tag=multi?C.length+' offers':oLabel(C[0].o);
   return{name:`NLR Bid ${ref} ${tag.replace(/[\\/:*?"<>|_]/g,' ')}.xlsx`,blob:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
+}
+
+// ===== Manifest (.xlsx): every style of one offer, no bid needed. MANIFEST (sizes across) + UPC (one row per size). =====
+async function manifestXlsx(o){
+  const X=await loadXL(),today=new Date(),day=today.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  let rest=o.rest||[];
+  if(!rest.length&&o.styles.length<o.styleCount){
+    if(!REMOTE)throw'The full manifest loads only on a live link.';
+    const x=await srv('getManifest',KEY,{id:o.id});
+    if(!x||!x.ok)throw x&&x.msg&&x.msg!=='Unknown request.'?x.msg:'Could not load the full manifest. Ask your NLR contact for it.';
+    rest=x.rest||[]}
+  const S=o.styles.concat(rest).slice().sort((a,b)=>b.u-a.u);
+  const wb=new X.Workbook();wb.creator='NLR Trade';wb.created=today;
+  const ws=wb.addWorksheet('MANIFEST',{views:[{state:'frozen',xSplit:2,ySplit:9,showGridLines:false}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  const sizes=[...new Set(S.flatMap(s=>s.sz.map(z=>z[0])))].sort(zCmp), anyPic=S.some(s=>s.img), multiB=new Set(S.map(s=>s.b)).size>1;
+  const fixed=['IMAGE',...(multiB?['BRAND']:[]),'STYLE #','COLOR','DESCRIPTION','GENDER','PRICE','MSRP'], tail=['TOTAL QTY','VALUE'];
+  const cols=[...fixed,...sizes,...tail], nC=cols.length, cP=fixed.indexOf('PRICE')+1, cS=fixed.length+1, cE=cS+sizes.length-1, cT=cE+1, cV=cT+1;
+  const Wd={IMAGE:12,BRAND:14,'STYLE #':16,COLOR:16,DESCRIPTION:34,GENDER:10,PRICE:11,MSRP:11,'TOTAL QTY':11,VALUE:14};
+  ws.columns=cols.map(c=>({width:Wd[c]||(String(c).length>3?8:6)}));
+  const TU=S.reduce((a,s)=>a+s.u,0), TV=S.reduce((a,s)=>a+s.u*s.p,0);
+  xBand(ws,1,nC,`NLR TRADE · MANIFEST · ${o.title.toUpperCase()}`,XS.NAVY,{bold:true,size:14,color:{argb:XS.WHITE}});
+  xBand(ws,2,nC,`${pl(S.length,'Style')} | ${TU.toLocaleString('en-US')} Units | ${usd(TV)} | ${day} | CONFIDENTIAL`,XS.NAVY2,{italic:true,size:10,color:{argb:'FFD6E0F0'}});
+  xInfo(ws,[['Offer',o.region==='On hand'?'NLR stock on hand':o.ref+' '+o.region],['Ship point',o.ship],['Date',day],null],
+           [['MOQ',o.moq&&o.moq!=='None'?o.moq:'No minimum'],['Lead time',o.lead],['Terms',o.takeAll==='Yes'?'Whole lot only':'Pick styles and sizes'],['Total units',fmt(TU)]]);
+  ws.getRow(7).height=8;
+  const H=8,T=9,D0=10,dEnd=D0+S.length-1,CL=n=>ws.getColumn(n).letter;
+  cols.forEach((c,i)=>{ws.getCell(H,i+1).value=zVal(String(c));for(const r of[H,T]){const e=ws.getCell(r,i+1);e.fill=xFill(XS.NAVY);e.font={bold:true,size:10,color:{argb:XS.WHITE}};e.alignment={horizontal:'center',vertical:'middle',wrapText:true};e.border=xBox}});
+  ws.getRow(H).height=30;ws.getRow(T).height=20;
+  ws.getCell(T,2).value='TOTAL';ws.getCell(T,2).alignment={horizontal:'left',vertical:'middle'};
+  const zt={};S.forEach(s=>s.sz.forEach(([z,q])=>{zt[z]=(zt[z]||0)+q}));
+  for(let c=cS;c<=cV;c++){const res=c===cT?TU:c===cV?TV:zt[sizes[c-cS]]||0;ws.getCell(T,c).value={formula:`SUBTOTAL(109,${CL(c)}${D0}:${CL(c)}${dEnd})`,result:res};ws.getCell(T,c).numFmt=c===cV?'"$"#,##0.00':'#,##0'}
+  const pngs=anyPic?await Promise.all(S.map(s=>toPng(s.img))):[], bl={style:'thin',color:{argb:XS.BLUE}};
+  S.forEach((s,i)=>{const R=D0+i,bg=XS.ROW[i%2],by=Object.fromEntries(s.sz);ws.getRow(R).height=pngs[i]?64:18;
+    const vals=[null,...(multiB?[s.b]:[]),s.s,s.c,s.d,s.g,s.p,s.m||null,...sizes.map(z=>by[z]||null),{formula:`SUM(${CL(cS)}${R}:${CL(cE)}${R})`,result:s.u},{formula:`${CL(cP)}${R}*${CL(cT)}${R}`,result:s.u*s.p}];
+    vals.forEach((v,j)=>{const c=ws.getCell(R,j+1);c.value=v;c.fill=xFill(j===0?XS.WHITE:bg);c.border=j===0?{top:bl,left:bl,bottom:bl,right:bl}:xBox;c.alignment={vertical:'middle',horizontal:j>=cP-1?'center':'left',wrapText:cols[j]==='DESCRIPTION'};c.font={size:10}});
+    ws.getCell(R,cP).numFmt='"$"#,##0.00';ws.getCell(R,cP).font={size:10,bold:true,color:{argb:XS.GREEN}};
+    ws.getCell(R,cP+1).numFmt='"$"#,##0.00';ws.getCell(R,cP+1).font={size:10,color:{argb:XS.GRAY}};
+    ws.getCell(R,cT).numFmt='#,##0';ws.getCell(R,cT).font={size:10,bold:true};ws.getCell(R,cV).numFmt='"$"#,##0.00';
+    if(pngs[i]){const id=wb.addImage({base64:pngs[i],extension:'png'});ws.addImage(id,{tl:{col:0.08,row:R-1+0.06},ext:{width:78,height:78},editAs:'oneCell'})}
+  });
+  xFoot(ws,dEnd+2,nC,'Subject to prior sale. Prices per unit, ship point as stated. Photos are for reference only; style #, color and size quantities on this manifest govern. Availability is confirmed by NLR in writing.');
+  // UPC tab: one row per style and size
+  const wu=wb.addWorksheet('UPC',{views:[{state:'frozen',ySplit:1}]});
+  const uc=[...(multiB?['BRAND']:[]),'STYLE #','COLOR','DESCRIPTION','GENDER','SIZE','UPC','QTY','PRICE'];
+  wu.columns=[...(multiB?[14]:[]),16,16,34,10,8,16,8,11].map(w=>({width:w}));
+  uc.forEach((c,i)=>{const x=wu.getCell(1,i+1);x.value=c;x.fill=xFill(XS.NAVY);x.font={bold:true,size:10,color:{argb:XS.WHITE}};x.alignment={horizontal:'center',vertical:'middle'};x.border=xBox});
+  wu.getRow(1).height=22;
+  const lead0=S.some(s=>Object.values(s.upc||{}).some(u=>/^0/.test(u)&&String(u).length<=12));
+  const cU=uc.indexOf('UPC')+1,cQ=cU+1;let r=2;
+  S.forEach(s=>s.sz.forEach(([z,q])=>{const u=(s.upc||{})[z],bg=XS.ROW[r%2];
+    const vals=[...(multiB?[s.b]:[]),s.s,s.c,s.d,s.g,zVal(z),u&&/^\d{6,14}$/.test(u)?Number(u):(u||null),q,s.p];
+    vals.forEach((v,j)=>{const c=wu.getCell(r,j+1);c.value=v;c.fill=xFill(bg);c.border=xBox;c.font={size:10};c.alignment={vertical:'middle',horizontal:j>=cU-2?'center':'left'}});
+    wu.getCell(r,cU).numFmt=lead0?'000000000000':'0';wu.getCell(r,cQ+1).numFmt='"$"#,##0.00';r++}));
+  if(r>2){for(let c=1;c<=uc.length;c++){const e=wu.getCell(r,c);e.fill=xFill(XS.NAVY);e.font={bold:true,color:{argb:XS.WHITE}};e.border=xBox;e.alignment={horizontal:'center'}}
+    wu.getCell(r,1).value='TOTAL';const L=wu.getColumn(cQ).letter;wu.getCell(r,cQ).value={formula:`SUM(${L}2:${L}${r-1})`,result:TU};wu.getCell(r,cQ).numFmt='#,##0'}
+  const buf=await wb.xlsx.writeBuffer(), d=today;
+  return{name:`NLR ${oLabel(o)} manifest ${d.getMonth()+1}-${d.getDate()}-${d.getFullYear()}.xlsx`.replace(/[\\/:*?"<>|_]/g,' '),blob:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
 }
 
 const busy=on=>{for(const id of['bDl','bCopy'])$('#'+id).disabled=on};
