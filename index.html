@@ -226,16 +226,28 @@ function homeList(){
       <div class="r"><b>${usd(s.p)}</b>${fmt(s.u)} units</div></a>`).join('')||'<p class="note">Nothing matches. Try the brand, part of the style #, or a full UPC.</p>'}</div>`;
     return}
   const card=o=>{
-    const im=o.styles.find(s=>s.img);
+    const im=COVER[o.id];   // sharpest photo in the offer (set by sharpCovers), else the brand tile
     const sub=r==='On hand'?`${pl(o.styleCount,'style')} · ${fmt(o.units)} units`:`#${esc(o.ref)} · ${fmt(o.units)} units`;
     const terms=r==='On hand'?'Ships now':`MOQ ${esc(o.moq)} · ${esc(o.lead)}`;
-    return `<a class="oc" href="#${slug(o.id)}">${im?`<div class="pics"><div style="background-image:url('${esc(im.img)}')"></div></div>`:`<div class="pics nopic" aria-hidden="true"><b>${esc(o.brand==='Multi'?o.title.split(' · ')[0]:o.brand)}</b><i></i></div>`}<div class="body">
+    return `<a class="oc" data-cover="${esc(o.id)}" href="#${slug(o.id)}">${im?`<div class="pics"><div style="background-image:url('${esc(im.img)}');background-size:${im.fit}"></div></div>`:`<div class="pics nopic" aria-hidden="true"><b>${esc(o.brand==='Multi'?o.title.split(' · ')[0]:o.brand)}</b><i></i></div>`}<div class="body">
       <h3>${esc(title(o))}${badges(o)}</h3>
       <div class="l2"><span>${sub}</span></div>
       <div class="l2"><span>${terms}</span><b>${pr(o)}</b></div></div></a>`};
   const units=list.reduce((a,o)=>a+o.units,0);
   out.innerHTML=`<div class="ctx"><span><strong>${list.length}</strong> ${r==='On hand'?'brands':'offers'} · <strong>${fmt(units)}</strong> units</span><span>${esc(SITE[RK(r)].intro)}</span></div>
     <div class="grid">${list.map(card).join('')}</div>`;
+  sharpCovers(list,r);
+}
+// Card cover = the sharpest photo among the offer's styles. Thumbnails under COVER_MIN px are not used (blurry);
+// those cards keep the clean brand tile. Photos are never enlarged past 1.6x their real size.
+const COVER={}, COVER_MIN=150, dimOf=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(Math.min(i.naturalWidth,i.naturalHeight));i.onerror=()=>ok(0);i.src=src});
+async function sharpCovers(list,r){
+  let changed=false;
+  for(const o of list){if(o.id in COVER)continue;
+    let best=null;for(const s of o.styles.filter(s=>s.img).slice(0,25)){const m=await dimOf(s.img);if(!best||m>best.m)best={img:s.img,m}}
+    COVER[o.id]=best&&best.m>=COVER_MIN?{img:best.img,fit:best.m>=300?'82% auto':`min(82%,${Math.round(best.m*1.6)}px) auto`}:null;
+    changed=changed||!!COVER[o.id]}
+  if(changed)for(const el of document.querySelectorAll('[data-cover]')){const c=COVER[el.dataset.cover],p=el.querySelector('.pics');if(c&&p&&p.classList.contains('nopic'))p.outerHTML=`<div class="pics"><div style="background-image:url('${esc(c.img)}');background-size:${c.fit}"></div></div>`}
 }
 
 function lotBox(o){
