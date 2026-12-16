@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="nlr-k" content="<?= k ?>">
+<meta name="nlr-api" content="https://script.google.com/macros/s/AKfycbyixBUcVDGN9ChzrL9JvinWMEDYdR6SEioHordauPDZJDBwt8Lc2RviORqFG2V-QzFk1w/exec">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NLR Trade buyer offers</title>
+<meta name="claude:search" content="A private wholesale buyer portal mockup listing branded footwear and apparel closeout offers, split into domestic in-stock and ex-works import offers. Buyers open an offer, browse styles with photos, size runs and prices, and enter quantities per size to submit a bid. Looks like a clean B2B line sheet or digital showroom.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0f1c);--ink:light-dark(#0b0b10,#eef3ef);--mut:light-dark(#5c6068,#9aa3b5);--line:light-dark(#e4e6e8,#1f2a40);--card:light-dark(#fff,#101829);--mist:light-dark(#eaf0ff,#14203d);--g:#1f4fd1;--gi:light-dark(#1f4fd1,#8fb0ff);--ph:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;font-weight:500;margin:0}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+header.top{position:sticky;top:0;background:var(--g);color:#fff;z-index:5}
+header.top .wrap{display:flex;align-items:center;gap:8px 18px;min-height:56px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.logo{font-family:"Space Grotesk";font-weight:600;font-size:16px;text-decoration:none;letter-spacing:-.01em}
+.logo b{color:#9fc0ff}
+.who{font-size:13px;opacity:.85;white-space:nowrap}
+.nav{display:flex;gap:4px}.nav button{appearance:none;border:0;background:transparent;color:#fff;font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:99px;cursor:pointer;white-space:nowrap;min-height:36px}.nav button small{font-weight:400;opacity:.75;margin-left:5px}.nav button[aria-current=true]{background:#fff;color:#0b0b10}
+.tsearch{flex:1 1 220px;max-width:420px;margin-left:auto}.tsearch input{width:100%;border:0;border-radius:99px;padding:8px 14px;font-size:15px;min-height:36px;background:rgba(255,255,255,.95);color:#0b0b10}
+.ctx{display:flex;flex-wrap:wrap;gap:4px 18px;padding:16px 0 4px;font-size:14px;color:var(--mut)}.ctx strong{color:var(--ink)}
+.nav button:focus-visible,.chip:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gi);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:16px;padding:10px 0 48px}
+.oc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);text-decoration:none;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+.oc:hover{border-color:var(--g);transform:translateY(-2px)}
+.pics{display:grid;background:var(--ph);aspect-ratio:4/3;border-bottom:1px solid var(--line)}
+.pics div{background:var(--ph) center/contain no-repeat}
+.pics div{background-size:82% auto}
+.pics.nopic{display:grid;place-content:center;text-align:center;gap:2px;background:repeating-linear-gradient(135deg,var(--mist) 0 12px,var(--card) 12px 24px)}.pics.nopic b{font:500 26px 'Space Grotesk'}.pics.nopic small{font-size:13px;color:var(--mut)}
+.oc .body{padding:12px 14px 14px;display:grid;gap:4px}
+.oc .l2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px;color:var(--mut)}.oc .l2 b{font:500 16px 'Space Grotesk';color:var(--ink)}
+.oc h3{font-size:17px;line-height:1.2;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.oc h3 .badge{margin:0}
+.meta{font-size:13px;color:var(--mut)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--mist);color:var(--gi)}
+/* offer page */
+.oh{background:var(--mist);color:var(--ink);border-bottom:1px solid var(--line)}
+.oh .wrap{padding-top:4px;padding-bottom:10px}
+.ohtop{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-size:13px}.ohtop .meta{color:var(--mut)}
+.ohrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px}
+.oh .acts{margin:0}.oh .acts .btn{min-height:36px;padding:6px 14px;font-size:14px}
+.back{appearance:none;border:0;background:none;color:var(--gi);cursor:pointer;padding:2px 0;font-size:13px;font-weight:600;min-height:30px}
+.oh h1{font-size:clamp(20px,2.4vw,24px);line-height:1.15;margin:0}
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:1px;background:var(--line);border-radius:10px;overflow:hidden;margin-top:8px}
+.terms div{background:var(--card);padding:4px 10px;font-size:11px;color:var(--mut)}
+.terms b{display:block;font:500 15px "Space Grotesk";color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:18px 0}
+.chip{appearance:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;cursor:pointer;min-height:44px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar input[type=search],.bar select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px}
+.bar input[type=search]{flex:1 1 200px}
+.btn{appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:10px 18px;cursor:pointer;min-height:44px;font-weight:600;font-size:15px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.note{font-size:13px;color:var(--mut);padding-bottom:6px}
+.styles{display:grid;gap:14px;padding-bottom:140px}
+.st{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.st.on{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.st .ph{background:var(--ph) center/contain no-repeat;border-radius:10px;aspect-ratio:1;border:1px solid var(--line)}
+.st .ph.none{display:grid;place-content:center;text-align:center;gap:2px;padding:8px;background:repeating-linear-gradient(135deg,var(--mist) 0 10px,var(--card) 10px 20px)}
+.ph.none b{font:500 15px 'Space Grotesk';color:var(--ink);overflow-wrap:anywhere}.ph.none small{font-size:12px;color:var(--mut)}
+.nophoto{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;font-size:13px;color:var(--mut)}
+.nophoto a{color:var(--gi);font-weight:600}
+.cov{display:inline-block;margin-left:6px}
+.st h3{font-size:18px;line-height:1.2}
+.st h3,.st .meta{overflow-wrap:anywhere}
+.st .line1{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.price{font:500 22px "Space Grotesk"}
+.price s{font:400 14px Inter;color:var(--mut);margin-left:6px}
+.off{font-size:13px;font-weight:600;color:var(--gi);margin-left:6px}
+.sizes{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+.sz{border:1px solid var(--line);border-radius:8px;width:56px;text-align:center;font-size:12px;overflow:hidden}
+.sz span{display:block;background:var(--mist);padding:2px 0;font-weight:600}
+.sz em{display:block;font-style:normal;padding:2px 0;color:var(--mut)}
+.sz i{display:block;font-style:normal;font-size:10px;line-height:1.2;padding:2px 1px;color:var(--mut);border-top:1px solid var(--line);overflow-wrap:anywhere}
+.sz input{width:100%;border:0;border-top:1px solid var(--line);text-align:center;padding:5px 0;font-size:16px;background:transparent}
+.sz input:not(:placeholder-shown){background:var(--mist);font-weight:600}
+.srow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--mut)}
+.srow .btn{padding:6px 12px;min-height:38px;font-size:14px}
+.tray{position:fixed;left:0;right:0;bottom:0;background:var(--ink);color:var(--bg);z-index:6;transform:translateY(110%);transition:transform .2s}
+.tray.show{transform:none}
+.tray .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 26px;padding-top:14px;padding-bottom:14px}
+.tray .num{font-size:22px}
+.tray small{display:block;font-size:12px;opacity:.7}
+.tray .btn{margin-left:auto;background:var(--g);border-color:var(--g);color:#fff}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog form{padding:24px;display:grid;gap:14px}
+dialog h2{font-size:26px}
+dialog label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+dialog input,dialog textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg);color:var(--ink);font-family:inherit}
+.sum{border:1px solid var(--line);border-radius:10px;max-height:46vh;overflow:auto;font-size:14px}
+.co header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--mist);border-bottom:1px solid var(--line)}.co header b{flex:1;min-width:0}.co header small{display:block;font-weight:400;font-size:12px;color:var(--mut)}.co header span{font-size:13px;white-space:nowrap}
+.rm{border:0;background:none;color:var(--mut);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px;padding:4px}.rm:hover{color:var(--ink)}
+.sum .more{color:var(--mut);font-size:13px}.co .warn{margin:8px 12px;font-size:13px}
+.ctot{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;font-size:15px;background:var(--card)}
+.dacts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}.dacts #bClear{margin-right:auto}
+body.hascart footer{padding-bottom:110px}
+.sum div{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line)}
+.rec{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--mut)}.rec .btn{min-height:38px;padding:6px 12px;font-size:14px}
+#bHow{margin:0}
+.done{background:var(--mist);border-radius:10px;padding:14px;font-size:15px}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:20px;padding-bottom:28px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:14px;z-index:9;max-width:90vw;display:none}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;margin-left:6px;background:#e8f7ee;color:#106b3a}.badge.end{background:#fff1e0;color:#8a4a00}
+.oh .badge{margin:0 6px 0 0}
+.hits{display:grid;gap:8px;padding:12px 0 48px}
+.hit{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--card);text-decoration:none}
+.hit:hover{border-color:var(--g)}.hit .th{width:56px;height:56px}.hit h3{font-size:16px;overflow-wrap:anywhere}.hit .r{text-align:right;font-size:13px;color:var(--mut)}.hit .r b{display:block;font:500 17px 'Space Grotesk';color:var(--ink)}
+.th{background:var(--ph) center/contain no-repeat;border:1px solid var(--line);border-radius:8px}.th.none{background:repeating-linear-gradient(135deg,var(--mist) 0 6px,var(--card) 6px 12px)}
+.lot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px 28px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:18px;background:var(--card)}
+.lot h2{font-size:15px;font-family:Inter;font-weight:600;margin-bottom:10px}
+.kpis{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:12px;color:var(--mut);margin-bottom:14px}.kpis b{display:block;font:500 20px 'Space Grotesk';color:var(--ink)}
+.gs{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px}.gs span{min-width:3px}
+.gl{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:8px;color:var(--mut)}.gl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.gl b{color:var(--ink);font-weight:600}
+.curve{display:flex;align-items:flex-end;gap:3px;height:96px}.curve div{flex:1 1 0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mut)}
+.curve i{display:block;width:100%;max-width:30px;background:var(--g);border-radius:4px 4px 0 0}.curve span{padding-top:3px;white-space:nowrap}
+.warn{background:#fff1e0;color:#6b3a00;border-radius:10px;padding:10px 12px;font-size:14px}
+.tray .warn{flex-basis:100%;order:9;padding:6px 10px;font-size:13px}
+.ph[data-zoom],.th[data-zoom]{cursor:zoom-in}
+#lb{max-width:min(620px,94vw);padding:18px}#lb img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#fff;border-radius:10px;image-rendering:auto}#lb p{margin:10px 0;font-size:14px;color:var(--mut)}#lb p b{color:var(--ink)}
+.tw{border:1px solid var(--line);border-radius:14px;overflow-x:auto;margin-bottom:140px;background:var(--card)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.tbl tr:last-child td{border-bottom:0}
+.tbl tr.on td{background:var(--mist)}.tbl .th{width:44px;height:44px}.tbl .sizes{margin-top:0;flex-wrap:nowrap}.tbl .sz{width:46px;flex:none}.tbl .d{min-width:180px}.tbl .n{text-align:right;white-space:nowrap}
+@media(max-width:760px){.lot{grid-template-columns:1fr}.hit{grid-template-columns:48px minmax(0,1fr)}.hit .r{grid-column:2;text-align:left}}
+@media(max-width:760px){header.top{position:static}.tsearch{order:3;max-width:none;flex-basis:100%}.nav{order:2;overflow-x:auto;flex-basis:100%}.who{margin-left:auto}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.oc h3{font-size:15px}.oc .l2{font-size:12px;flex-wrap:wrap}.oc .l2 b{font-size:14px}.pics.nopic b{font-size:18px}.who{display:none}.st{grid-template-columns:96px minmax(0,1fr);gap:12px}.sz{width:54px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="logo" href="#on-hand">NLR<b>.</b> Offers</a><nav class="nav" id="nav" aria-label="Offer groups"></nav><div class="tsearch"><input type="search" id="hq" placeholder="Search brand, style # or UPC" aria-label="Search every offer"></div><span class="who">Private link for <strong id="whoName">Sample Buyer</strong></span></div></header>
+<main id="app"><div class="wrap" style="padding:40px 20px">Loading offers…</div></main>
+<footer><div class="wrap"><span>All offers subject to prior sale.</span><span>First come, first served.</span><span>Pricing is per unit, ship point as stated.</span><span>Photos are for reference; the manifest governs.</span><span>NLR Trade · updated <span id="asOf"></span></span></div></footer>
+<dialog id="dlg"><form id="bidForm" method="dialog">
+<h2 id="dlgT">Review and download</h2>
+<div class="sum" id="dlgSum"></div>
+<div class="meta" id="bWho"></div>
+<label id="bCoW" style="display:none">Your company (optional, shown on the file)<input id="bCo" autocomplete="organization"></label>
+<label>Note to NLR (optional)<textarea id="bNote" rows="2" placeholder="Timing, partial take, questions"></textarea></label>
+<div id="bOut"></div>
+<div class="dacts"><button class="btn ghost" type="button" id="bClear">Clear cart</button><button class="btn ghost" type="button" id="bCancel">Close</button><button class="btn ghost" type="button" id="bCopy">Copy as table</button><button class="btn" type="button" id="bDl">Download Excel</button></div>
+<p class="note" id="bHow"></p>
+</form></dialog>
+<dialog id="lb" aria-label="Photo"><img id="lbI" alt=""><p id="lbC"></p><div style="display:flex;justify-content:flex-end"><button class="btn ghost" type="button" id="lbX">Close</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+// ===== SITE SETTINGS: the only text you edit by hand. Offer data comes from the Hub. =====
+const SITE={
+  'on-hand':{tab:'On hand · ships now',title:'NLR stock on hand, ready to ship',intro:'In our New York warehouse today, no minimum. Open a brand to see every style, size and price.'},
+  domestic:{tab:'Domestic · in stock USA',title:'Branded closeouts, in stock in the USA',intro:'Ships in about two weeks from New York. Open an offer to see every style, size run and price.'},
+  'ex-works':{tab:'Ex-Works · import',title:'Branded stock for import, sold Ex-Works',intro:'Container-size lots with 5K MOQ and around 45 days lead time. Same goods as our domestic offers, priced for import.'},
+  bidEmail:'',   // address buyers email their bid file to; blank = "your NLR contact"
+  bidHow:'Email the bid file to {to} from {email}. NLR checks the bid reference on the file before confirming. Nothing is final until NLR confirms in writing.'
+};
+// ===== end of settings =====
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const usd=n=>'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd0=n=>'$'+Math.round(n).toLocaleString('en-US');
+const pr=o=>o.pmin===o.pmax?usd(o.pmin):usd(o.pmin)+'–'+usd(o.pmax);
+const slug=id=>'o-'+id.toLowerCase();
+const title=o=>o.title;
+const pl=(n,w)=>fmt(n)+' '+w+(n==1?'':'s');
+const REGIONS=['On hand','Domestic','Ex-Works'], RK=r=>r.toLowerCase().replace(/ /g,'-');
+const findO=()=>D.offers.find(x=>slug(x.id)===location.hash.slice(1));
+const GC=['#1f4fd1','#5b82ee','#98b2f5','#c9d6fa','#7c8597'];
+// Three ways the page runs: inside the Apps Script web app (GAS), on its own address calling the Hub API (LIVE), or locally on sample data.
+const GAS=!!(window.google&&google.script&&google.script.run), API=(document.querySelector('meta[name=nlr-api]')||{}).content||'';
+const LIVE=!GAS&&!!API&&!/^(localhost|127\.|$)/.test(location.hostname)&&location.protocol==='https:', REMOTE=GAS||LIVE;
+const KEY=GAS?((document.querySelector('meta[name=nlr-k]')||{}).content||''):(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');
+const srv=(fn,...a)=>GAS?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(e.message||String(e)))[fn](...a))
+  :fetch(API+'?api='+fn+'&k='+encodeURIComponent(a[0])+(a[1]?'&s='+encodeURIComponent(JSON.stringify(a[1])):'')).then(r=>{if(!r.ok)throw 'Server error '+r.status;return r.json()});
+let BUYER={company:'Sample Buyer',email:'buyer@example.com'}, curRef=null, GEN=/[?&]generic\b/.test(location.search), LOT={};
+let D=null, bid={}, filt={g:'All',q:'',sort:'units',o:''}, hq='', pendQ='', region='On hand';
+try{bid=JSON.parse(localStorage.getItem('nlrBid')||'{}');LOT=JSON.parse(localStorage.getItem('nlrLot')||'{}')}catch(e){bid={};LOT={}}
+const save=()=>{try{localStorage.setItem('nlrBid',JSON.stringify(bid));localStorage.setItem('nlrLot',JSON.stringify(LOT))}catch(e){}};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3200)};
+// MOQ text from the Hub -> number of units ("2,000 pairs" 2000, "2-3K units" 2000, "5K" 5000, "Take all"/"None" 0 = no check)
+const moqN=o=>{const m=String(o.moq).replace(/,/g,'').match(/(\d+(?:\.\d+)?)(?:\s*-\s*\d+(?:\.\d+)?)?\s*(k)?/i);return m?Math.round(m[1]*(m[2]?1000:1)):0};
+// Badges from OFFERS RECEIVED / EXPIRES
+const DAY=864e5, today=()=>{const t=Date.parse(D.asOf);return isNaN(t)?Date.now():t};
+const badges=o=>{let h='';const r=Date.parse(o.received),x=Date.parse(o.expires);
+  if(!isNaN(r)&&today()-r<=7*DAY)h+='<span class="badge">New this week</span>';
+  if(!isNaN(x)&&x>=today()-DAY)h+=`<span class="badge end">Ends ${new Date(x).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}</span>`;return h};
+const thumb=(s,i)=>s.img?`<div class="th" data-zoom="${i}" style="background-image:url('${esc(s.img)}')" role="img" aria-label="Photo of ${esc(s.s)}"></div>`:'<div class="th none"></div>';
+
+function nav(cur){
+  $('#nav').innerHTML=REGIONS.map(x=>{const l=D.offers.filter(o=>o.region===x);return `<button data-go="${RK(x)}" aria-current="${x===cur}">${esc(x)}<small>${l.length}</small></button>`}).join('');
+}
+function home(r){
+  region=r; nav(r);
+  app.innerHTML=`<div class="wrap"><div id="hres"></div></div>`;
+  homeList();
+}
+function homeList(){
+  const r=region, list=D.offers.filter(o=>o.region===r), q=hq.toLowerCase().trim(), out=$('#hres');
+  if(!out)return;
+  if(q.length>=2){
+    const hits=[];
+    for(const o of D.offers)o.styles.forEach((s,i)=>{if((s.b+' '+s.s+' '+s.c+' '+s.d+' '+o.brand+' '+Object.values(s.upc||{}).join(' ')).toLowerCase().includes(q))hits.push([o,s,i])});
+    hits.sort((a,b)=>(a[0].region===r?0:1)-(b[0].region===r?0:1)||b[1].u-a[1].u);
+    out.innerHTML=`<div class="ctx"><span><strong>${fmt(hits.length)}</strong> styles match “${esc(hq)}” across all offers</span>${hits.length>60?'<span>Showing the first 60. Add more of the style # to narrow it.</span>':''}</div>
+    <div class="hits">${hits.slice(0,60).map(([o,s])=>`<a class="hit" href="#${slug(o.id)}" data-q="${esc(s.s)}">${s.img?`<div class="th" style="background-image:url('${esc(s.img)}')"></div>`:'<div class="th none"></div>'}
+      <div><h3>${esc(s.d)}</h3><div class="meta">${esc(s.b||o.brand)} · ${esc(s.s)}${s.c?' · '+esc(s.c):''} · ${esc(s.g)}</div><div class="meta"><strong>${esc(o.region)}</strong> · ${esc(o.title)}</div></div>
+      <div class="r"><b>${usd(s.p)}</b>${fmt(s.u)} units</div></a>`).join('')||'<p class="note">Nothing matches. Try the brand, part of the style #, or a full UPC.</p>'}</div>`;
+    return}
+  const card=o=>{
+    const im=o.styles.find(s=>s.img);
+    const sub=r==='On hand'?`${pl(o.styleCount,'style')} · ${fmt(o.units)} units`:`#${esc(o.ref)} · ${fmt(o.units)} units`;
+    const terms=r==='On hand'?'Ships now':`MOQ ${esc(o.moq)} · ${esc(o.lead)}`;
+    return `<a class="oc" href="#${slug(o.id)}">${im?`<div class="pics"><div style="background-image:url('${esc(im.img)}')"></div></div>`:`<div class="pics nopic"><b>${esc(o.brand)}</b><small>Photos on request</small></div>`}<div class="body">
+      <h3>${esc(title(o))}${badges(o)}</h3>
+      <div class="l2"><span>${sub}</span></div>
+      <div class="l2"><span>${terms}</span><b>${pr(o)}</b></div></div></a>`};
+  const units=list.reduce((a,o)=>a+o.units,0);
+  out.innerHTML=`<div class="ctx"><span><strong>${list.length}</strong> ${r==='On hand'?'brands':'offers'} · <strong>${fmt(units)}</strong> units</span><span>${esc(SITE[RK(r)].intro)}</span></div>
+    <div class="grid">${list.map(card).join('')}</div>`;
+}
+
+function lotBox(o){
+  const G=o.genders||[], tg=G.reduce((a,x)=>a+x[1],0)||1, C=o.curve||[], mx=Math.max(1,...C.map(c=>c[1]));
+  return `<section class="lot" aria-label="Lot at a glance"><div><h2>Lot at a glance</h2>
+    <div class="kpis"><div><b>${fmt(Math.round(o.units/Math.max(1,o.styleCount)))}</b>avg units per style</div><div><b>${fmt(o.styleCount)}</b>styles</div><div><b>${Math.round(o.photoCount/Math.max(1,o.styleCount)*100)}%</b>with photo</div></div>
+    <div class="gs">${G.map(([g,u],i)=>`<span style="flex:${u} 1 0;background:${GC[i%GC.length]}" title="${esc(g)} ${fmt(u)} units"></span>`).join('')}</div>
+    <div class="gl">${G.map(([g,u],i)=>`<span><i style="background:${GC[i%GC.length]}"></i><b>${esc(g)}</b> ${Math.round(u/tg*100)}%</span>`).join('')}</div></div>
+    <div><h2>Units by size${C.length>=18?' (top 18 sizes)':''}</h2><div class="curve">${C.map(([z,u])=>`<div title="Size ${esc(z)}: ${fmt(u)} units"><i style="height:${Math.max(3,u/mx*100)}%"></i><span>${esc(z)}</span></div>`).join('')}</div></div></section>`;
+}
+
+function offer(o){
+  nav(o.region);
+  const genders=['All',...new Set(o.styles.map(s=>s.g))];
+  const sample=o.styles.length<o.styleCount?`Showing ${o.styles.length} of ${fmt(o.styleCount)} styles here; the full list is on the manifest.`:'';
+  app.innerHTML=`<section class="oh"><div class="wrap">
+    <div class="ohtop"><button class="back" data-go="${RK(o.region)}">← ${o.region==='On hand'?'On hand':o.region+' offers'}</button><span class="meta">${badges(o)}${o.region==='On hand'?'NLR stock · in our New York warehouse':`Offer ${esc(o.ref)} · ${esc(o.region)} · ${esc(o.cat)}`}</span></div>
+    <div class="ohrow"><h1>${esc(title(o))}</h1><div class="acts"><button class="btn" id="takeAll">${LOT[o.id]?'Remove whole lot from cart':'Add whole lot to cart'}</button><button class="btn ghost" id="dl">Download manifest (.xlsx)</button></div></div>
+    <div class="terms">${[['Price / unit',pr(o)],['Units',fmt(o.units)],['Styles',fmt(o.styleCount)],['MOQ',o.moq],['Lead time',o.lead],['Ship point',o.ship]].map(([k,v])=>`<div>${k}<b>${esc(v)}</b></div>`).join('')}</div>
+  </div></section>
+  <div class="wrap">${lotBox(o)}<div class="bar">
+    ${genders.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${filt.g===g}">${esc(g)}</button>`).join('')}${o.photoCount&&o.photoCount<o.styleCount?`<button class="chip" id="photoOnly" aria-pressed="${!!filt.ph}">With photo only</button>`:''}${o.styles.some(s=>Object.keys(s.upc||{}).length)?`<button class="chip" id="showUpc" aria-pressed="${!!filt.upc}">Show UPCs</button>`:''}<button class="chip" id="viewT" aria-pressed="${filt.view==='table'}">Table view</button>
+    <input type="search" id="q" placeholder="Search style, color, description or UPC" value="${esc(filt.q)}" aria-label="Search styles">
+    <select id="sort" aria-label="Sort"><option value="units">Most units</option><option value="price">Lowest price</option><option value="off">Biggest % off MSRP</option></select>
+  </div><div class="note">Photos for ${fmt(o.photoCount)} of ${fmt(o.styleCount)} styles. Photos are for reference only: style #, color and size quantities on the manifest govern. ${sample} ${o.takeAll==='Yes'?'<strong>Sold as one lot only.</strong> Use “Add whole lot to cart” above.':'Enter the units you want under each size.'} Prices are per unit, ${o.region==='Ex-Works'?'Ex-Works':'shipping from '+esc(o.ship)}.</div>
+  <div id="list"></div></div>`;
+  $('#sort').value=filt.sort;
+  renderStyles(o);
+}
+
+function renderStyles(o){
+  let l=o.styles.map((s,i)=>({...s,i})).filter(s=>(filt.g==='All'||s.g===filt.g)&&(!filt.ph||s.img)&&(!filt.q||(s.s+' '+s.c+' '+s.d+' '+s.b+' '+Object.values(s.upc||{}).join(' ')).toLowerCase().includes(filt.q.toLowerCase().trim())));
+  const off=s=>s.m?1-s.p/s.m:0;
+  l.sort(filt.sort==='price'?(a,b)=>a.p-b.p:filt.sort==='off'?(a,b)=>off(b)-off(a):(a,b)=>b.u-a.u);
+  const b=bid[o.id]||{}, lot=o.takeAll==='Yes';
+  const sizes=(s,mine)=>`<div class="sizes">${s.sz.map(([z,q],k)=>`<label class="sz"${s.upc&&s.upc[z]?` title="UPC ${esc(s.upc[z])}"`:''}><span>${esc(z)}</span><em>${fmt(q)}</em>${filt.upc?`<i>${s.upc&&s.upc[z]?esc(s.upc[z]):'no UPC'}</i>`:''}${lot?'':`<input inputmode="numeric" data-k="${k}" data-max="${q}" placeholder="–" value="${mine[k]||''}" aria-label="Units wanted, ${esc(s.s)} size ${esc(z)}">`}</label>`).join('')}</div>`;
+  const isOn=i=>Object.values(b[i]||{}).some(v=>v>0);
+  if(!l.length){$('#list').innerHTML='<p class="note">No styles match.</p>';tray(o);return}
+  if(filt.view==='table'){
+    $('#list').innerHTML=`<div class="tw"><table class="tbl"><thead><tr><th></th><th>Style # · color</th><th>Description</th><th>Sizes: available${lot?'':' / your units'}</th><th class="n">Units</th><th class="n">Price</th><th class="n">MSRP</th><th></th></tr></thead><tbody>${l.map(s=>`<tr data-i="${s.i}" class="${isOn(s.i)?'on':''}">
+      <td>${thumb(s,s.i)}</td><td><strong>${esc(s.s)}</strong><div class="meta">${esc(s.c)}</div></td><td class="d">${esc(s.d)}<div class="meta">${esc(s.g)}</div></td>
+      <td>${sizes(s,b[s.i]||{})}</td><td class="n">${fmt(s.u)}</td><td class="n"><strong>${usd(s.p)}</strong></td><td class="n meta">${s.m?usd(s.m)+'<br>'+Math.round(off(s)*100)+'% off':'–'}</td>
+      <td>${lot?'':`<button class="btn ghost" data-fill="${s.i}" style="min-height:34px;padding:4px 10px;font-size:13px;white-space:nowrap">Take all</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+    tray(o);return}
+  $('#list').innerHTML='<div class="styles">'+l.map(s=>{
+    const mine=b[s.i]||{}, on=isOn(s.i);
+    return `<article class="st${on?' on':''}" data-i="${s.i}">
+    <div class="ph${s.img?'':' none'}" ${s.img?`data-zoom="${s.i}" role="img" aria-label="Photo of ${esc(s.s)}, click to enlarge" style="background-image:url('${esc(s.img)}')"`:''}>${s.img?'':`<small>${esc(s.b||o.brand)}</small><b>${esc(s.s)}</b><small>No photo yet</small>`}</div>
+    <div><div class="line1"><div><h3>${esc(s.d)}</h3><div class="meta">${esc(s.s)}${s.c?' · '+esc(s.c):''} · ${esc(s.g)} · sizes ${s.sys==='TBC'?'US/UK to confirm':esc(s.sys)}</div></div>
+      <div class="price">${usd(s.p)}${s.m?`<s>MSRP ${usd(s.m)}</s><span class="off">${Math.round(off(s)*100)}% off</span>`:''}</div></div>
+      ${s.img?'':`<div class="nophoto"><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent((s.b||o.brand)+' '+(s.s.length<=12?s.s+' ':'')+s.d.replace(/\(.*?\)/g,''))}" target="_blank" rel="noopener">Search images for ${esc(s.s)} ↗</a><button class="btn ghost" data-req="${s.i}" style="min-height:36px;padding:4px 12px;font-size:13px">Request photo</button><span>Outside results are not verified by NLR.</span></div>`}
+      ${sizes(s,mine)}
+      <div class="srow"><span><strong>${fmt(s.u)}</strong> units available</span>${lot?'':`<button class="btn ghost" data-fill="${s.i}">Take all sizes</button>`}${on?`<button class="btn ghost" data-clear="${s.i}">Clear</button>`:''}</div>
+    </div></article>`}).join('')+'</div>';
+  tray(o);
+}
+
+// ===== Cart: style picks (bid) + whole lots (LOT), across every offer =====
+function totals(o){const b=bid[o.id]||{};let u=0,v=0,n=0;for(const[i,m]of Object.entries(b)){const q=Object.values(m).reduce((a,x)=>a+(+x||0),0);if(q&&o.styles[i]){n++;u+=q;v+=q*o.styles[i].p}}return{u,v,n}}
+const moqMsg=(o,u)=>{const m=moqN(o);return m&&u>0&&u<m?`Below the ${esc(o.moq)} MOQ by ${fmt(m-u)} units. You can still download it; NLR may ask you to add units.`:''};
+const moqTxt=(o,u)=>{const m=moqN(o);return !m?'No minimum':u>=m?'MOQ met':'Below MOQ by '+fmt(m-u)};
+const oLabel=o=>o.region==='On hand'?'On hand '+o.brand:o.ref+' '+o.region;
+const who=()=>GEN?{company:($('#bCo').value||'').trim(),email:''}:BUYER;
+const how=()=>SITE.bidHow.replace('{to}',SITE.bidEmail||'your NLR contact').replace(' from {email}',GEN?'':' from '+BUYER.email);
+function cart(){if(!D)return[];return D.offers.map(o=>{const all=!!LOT[o.id];let L=[];
+  if(all){if(o.styles.length===o.styleCount)L=o.styles.map(s=>({s,q:Object.fromEntries(s.sz.map(([,q],k)=>[k,+q||0]).filter(x=>x[1]>0))}))}
+  else for(const[i,m]of Object.entries(bid[o.id]||{})){const q={};for(const[k,v]of Object.entries(m))if(+v>0)q[k]=+v;if(o.styles[i]&&Object.keys(q).length)L.push({s:o.styles[i],q})}
+  L.forEach(l=>{l.u=Object.values(l.q).reduce((a,v)=>a+v,0);l.v=l.u*l.s.p});
+  const u=all?o.units:L.reduce((a,l)=>a+l.u,0), v=all&&!L.length?null:Math.round(L.reduce((a,l)=>a+l.v,0)*100)/100;
+  return{o,all,L,u,v,n:all?o.styleCount:L.length}}).filter(x=>x.u>0)}
+const cTot=C=>({u:C.reduce((a,x)=>a+x.u,0),v:C.reduce((a,x)=>a+(x.v||0),0),n:C.reduce((a,x)=>a+x.n,0),open:C.some(x=>x.v==null)});
+function tray(){
+  save();
+  let t=$('#tray');
+  if(!t){t=document.createElement('div');t.id='tray';t.className='tray';document.body.append(t)}
+  const C=cart(),T=cTot(C),o=findO(),it=o&&C.find(x=>x.o.id===o.id),w=it&&!it.all?moqMsg(o,it.u):'';
+  t.innerHTML=`<div class="wrap"><div><span class="num">${fmt(T.u)}</span><small>units in your cart</small></div><div><span class="num">${fmt(T.n)}</span><small>styles</small></div><div><span class="num">${C.length}</span><small>${C.length===1?'offer':'offers'}</small></div><div><span class="num">${usd0(T.v)}${T.open?'+':''}</span><small>at offer price</small></div><button class="btn" id="review">Review and download</button>${w?`<div class="warn">${w}</div>`:''}</div>`;
+  t.classList.toggle('show',T.u>0);document.body.classList.toggle('hascart',T.u>0);
+}
+function openCart(){
+  const C=cart(),T=cTot(C),d=$('#dlg');
+  if(!C.length){if(d.open)d.close();tray();return}
+  curRef=null;$('#bOut').innerHTML='';$('#bClear').textContent='Clear cart';
+  $('#bWho').innerHTML=GEN?'':`From <strong>${esc(BUYER.company)}</strong> · ${esc(BUYER.email)}`;
+  $('#bCoW').style.display=GEN?'':'none';
+  $('#bHow').textContent=how();
+  $('#dlgSum').innerHTML=C.map(x=>{const o=x.o,w=x.all?'':moqMsg(o,x.u),rows=x.all?[[`Whole lot · ${pl(o.styleCount,'style')}`,x.u]]:x.L.map(l=>[`${l.s.s} ${l.s.c||''}`,l.u]);
+    return `<section class="co"><header><b>${esc(o.title)}<small>${esc(o.region==='On hand'?'On hand':'Offer '+o.ref+' · '+o.region)}</small></b><span>${fmt(x.u)} units${x.v!=null?' · '+usd0(x.v):''}</span><button type="button" class="rm" data-rm="${esc(o.id)}" aria-label="Remove ${esc(o.title)}">Remove</button></header>${rows.slice(0,6).map(([k,q])=>`<div><span>${esc(k)}</span><strong>${fmt(q)}</strong></div>`).join('')}${rows.length>6?`<div class="more"><span>+ ${pl(rows.length-6,'more style')}</span></div>`:''}${w?`<p class="warn">${w}</p>`:''}</section>`}).join('')
+    +`<div class="ctot"><span>Total · ${pl(C.length,'offer')}</span><strong>${fmt(T.u)} units · ${usd0(T.v)}${T.open?' + whole lot':''}</strong></div>`;
+  if(!d.open)d.showModal();
+}
+const rmOffer=id=>{delete bid[id];delete LOT[id];tray();const o=findO();if(o&&o.id===id)offer(o);openCart()};
+
+function route(){
+  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  const h=location.hash.slice(1)||'on-hand';
+  const o=D.offers.find(x=>slug(x.id)===h);
+  if(o){if(filt.o!==o.id||pendQ)filt={g:'All',q:pendQ,sort:'units',o:o.id,view:filt.view};pendQ='';offer(o)}
+  else{home(REGIONS.find(x=>RK(x)===h)||REGIONS[0]);tray(null)}
+  scrollTo(0,0);
+}
+
+const zoom=(o,i)=>{const s=o.styles[i];if(!s||!s.img)return;$('#lbI').src=s.img;$('#lbI').alt='Photo of '+s.s;$('#lbC').innerHTML=`<b>${esc(s.d)}</b><br>${esc(s.b||o.brand)} · ${esc(s.s)}${s.c?' · '+esc(s.c):''} · ${usd(s.p)}<br>Photo for reference only. The manifest governs.`;$('#lb').showModal()};
+app.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]'); if(go){location.hash=go.dataset.go;return}
+  const hit=e.target.closest('.hit'); if(hit){pendQ=hit.dataset.q;return}
+  const o=findO(); if(!o)return;
+  const z=e.target.closest('[data-zoom]'); if(z){zoom(o,z.dataset.zoom);return}
+  const g=e.target.closest('[data-g]'); if(g){filt.g=g.dataset.g;offer(o);return}
+  const f=e.target.closest('[data-fill]'); if(f){const s=o.styles[f.dataset.fill];(bid[o.id]??={})[f.dataset.fill]=Object.fromEntries(s.sz.map(([,q],k)=>[k,q]));renderStyles(o);return}
+  const c=e.target.closest('[data-clear]'); if(c){delete bid[o.id][c.dataset.clear];renderStyles(o);return}
+  if(e.target.id==='photoOnly'){filt.ph=!filt.ph;offer(o);return}
+  if(e.target.id==='showUpc'){filt.upc=!filt.upc;offer(o);return}
+  if(e.target.id==='viewT'){filt.view=filt.view==='table'?'':'table';offer(o);return}
+  const rq=e.target.closest('[data-req]'); if(rq){rq.disabled=true;toast('Ask your NLR contact for a photo of '+o.styles[rq.dataset.req].s+'.');return}
+  if(e.target.id==='takeAll'){if(LOT[o.id])delete LOT[o.id];else LOT[o.id]=1;const y=scrollY;offer(o);scrollTo(0,y);toast(LOT[o.id]?'Whole lot added to your cart.':'Whole lot removed from your cart.');return}
+  if(e.target.id==='dl')toast('Ask your NLR contact for the full manifest.');
+});
+app.addEventListener('input',e=>{
+  const o=findO(); if(!o)return;
+  if(e.target.id==='q'){filt.q=e.target.value;renderStyles(o);return}
+  const inp=e.target.closest('.sz input'); if(!inp)return;
+  let v=inp.value.replace(/\D/g,''); if(+v>+inp.dataset.max){v=inp.dataset.max;toast('Capped at the '+fmt(v)+' units available in that size.')}
+  inp.value=v; const row=inp.closest('[data-i]'), i=row.dataset.i;
+  const m=((bid[o.id]??={})[i]??={}); if(+v)m[inp.dataset.k]=+v; else delete m[inp.dataset.k];
+  row.classList.toggle('on',Object.values(m).some(x=>x>0));
+  tray(o);
+});
+app.addEventListener('change',e=>{if(e.target.id==='sort'){filt.sort=e.target.value;const o=findO();o&&renderStyles(o)}});
+document.addEventListener('click',e=>{if(e.target.id==='review')openCart()});
+$('#dlgSum').addEventListener('click',e=>{const r=e.target.closest('[data-rm]');if(r)rmOffer(r.dataset.rm)});
+$('#bClear').onclick=()=>{const b=$('#bClear');if(b.textContent==='Clear cart'){b.textContent='Click again to clear everything';return}bid={};LOT={};tray();const o=findO();if(o)offer(o);$('#dlg').close();toast('Cart cleared.')};
+$('#bCo').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+$('#bCancel').onclick=()=>$('#dlg').close();
+$('#lbX').onclick=()=>$('#lb').close();
+$('#lb').addEventListener('click',e=>{if(e.target.id==='lb')$('#lb').close()});
+const record=ref=>{const C=cart();if(!C.length)return null;const W=who();
+  const now=new Date(), day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'), L=[];
+  L.push(['NLR bid'],['Bid reference',ref||''],['Date',day]);if(W.company)L.push(['Company',W.company]);if(W.email)L.push(['Email',W.email]);
+  L.push(['Note',$('#bNote').value],[],['Offer','Offer name','Style #','Color','Description','Size','UPC','Units','Unit price','Line total']);
+  let tu=0,tv=0;
+  for(const x of C){const o=x.o,id=oLabel(o);tu+=x.u;tv+=x.v||0;
+    if(!x.L.length){L.push([id,o.title,'Whole lot',o.styleCount+' styles','Full manifest from NLR','','',x.u,'','']);continue}
+    for(const l of x.L)for(const k of Object.keys(l.q).sort((a,c)=>zCmp(l.s.sz[a][0],l.s.sz[c][0]))){const z=l.s.sz[k][0],v=l.q[k];L.push([id,o.title,l.s.s,l.s.c,l.s.d,z,(l.s.upc||{})[z]||'',v,l.s.p.toFixed(2),(v*l.s.p).toFixed(2)])}}
+  L.push([],['Total','','','','','','',tu,'',tv.toFixed(2)],[],['Subject to prior sale. Prices and availability confirmed by NLR in writing. NLR only accepts this bid if the reference matches its records.']);
+  return{C,u:tu,v:Math.round(tv*100)/100,tsv:L.map(r=>r.map(v=>String(v??'').replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n')}};
+// One bid reference per review: logged in the Hub (BIDLOG) once for the whole cart.
+const getRef=()=>{if(curRef)return Promise.resolve(curRef);const C=cart();if(!C.length)return Promise.reject('Your cart is empty.');
+  const W=who(),T=cTot(C),note=[GEN&&W.company?'Company: '+W.company:'',$('#bNote').value].filter(Boolean).join(' | ');
+  const s={offer:C.map(x=>x.o.id).join(', '),title:C.map(x=>x.o.title+(x.all?' (whole lot)':'')).join(' + '),units:T.u,value:Math.round(T.v*100)/100,styles:T.n,all:C.some(x=>x.all),note};
+  if(!REMOTE)return Promise.resolve(curRef='NLR-MOCK-'+Math.random().toString(36).slice(2,7).toUpperCase());
+  return srv('logBid',KEY,s).then(x=>{if(x&&x.ok)return curRef=x.ref;throw x&&x.msg||'This link is no longer active.'})};
+
+// ===== Bid file (.xlsx), NLR house style. ExcelJS loads on first download only. =====
+// One offer: BID + LINES. Several offers: SUMMARY + one tab per offer + LINES (with OFFER column).
+const XL_SRC='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+let xlP=null;
+const loadXL=()=>xlP||(xlP=new Promise((ok,no)=>{if(window.ExcelJS)return ok(window.ExcelJS);const s=document.createElement('script');s.src=XL_SRC;s.onload=()=>window.ExcelJS?ok(window.ExcelJS):no('Excel builder did not load.');s.onerror=()=>{xlP=null;no('Could not load the Excel builder. Check your connection and try again.')};document.head.append(s)}));
+const toPng=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>{const S=180,c=document.createElement('canvas');c.width=S;c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);const k=Math.min((S-12)/i.width,(S-12)/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,(S-w)/2,(S-h)/2,w,h);ok(c.toDataURL('image/png').split(',')[1])};i.onerror=()=>ok(null);i.src=src});
+const ALPHA=['XXS','XS','S','M','L','XL','XXL','2XL','XXXL','3XL','4XL'];
+const zKey=z=>{const n=parseFloat(z);if(ALPHA.includes(z))return[1,ALPHA.indexOf(z)];if(!isNaN(n)&&/^\d/.test(z))return[/[a-z]/i.test(z)?2:0,n];return[3,0]};
+const zCmp=(a,b)=>{const x=zKey(a),y=zKey(b);return x[0]-y[0]||x[1]-y[1]||String(a).localeCompare(String(b))};
+const zVal=z=>/^\d+(\.\d+)?$/.test(z)?Number(z):z;
+const XS={NAVY:'FF1F3864',NAVY2:'FF2F5597',ROW:['FFF5F7FA','FFE8EDF3'],GREEN:'FF1A5C2A',GRAY:'FF666666',WHITE:'FFFFFFFF',BLUE:'FF93C5FD'};
+const xFill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:c}}), xThin={style:'thin',color:{argb:'FFD0D7E2'}}, xBox={top:xThin,left:xThin,bottom:xThin,right:xThin};
+const xBand=(ws,r,n,text,bg,font)=>{n=Math.max(n,8);ws.mergeCells(r,1,r,n);const c=ws.getCell(r,1);c.value=text;c.fill=xFill(bg);c.font=font;c.alignment={vertical:'middle',indent:1};ws.getRow(r).height=r===1?28:20;for(let i=2;i<=n;i++)ws.getCell(r,i).fill=xFill(bg)};
+// Info block rows 3-6: identity on the left (company/email only when known), offer facts on the right.
+const xInfo=(ws,left,right)=>{for(let i=0;i<4;i++){const R=3+i;ws.getRow(R).height=18;[[1,2,left[i]],[5,6,right[i]]].forEach(([a,bb,p])=>{if(!p)return;const kc=ws.getCell(R,a);kc.value=p[0];kc.font={bold:true,size:10,color:{argb:XS.NAVY}};ws.mergeCells(R,bb,R,bb+(a===1?1:2));const vc=ws.getCell(R,bb);vc.value=p[1];vc.font={size:10,bold:p[0]==='Bid reference'};vc.alignment={vertical:'middle'}})}};
+const idRows=(ref,W)=>[['Bid reference',ref],W.company&&['Company',W.company],W.email&&['Email',W.email],['Note',$('#bNote').value||'']].filter(Boolean);
+const footTxt=(ref,W)=>`Subject to prior sale. Prices and availability are confirmed by NLR in writing. Email this file to ${SITE.bidEmail||'your NLR contact'}${W.email?' from '+W.email:''}. NLR accepts this bid only if reference ${ref} matches its records.`;
+const xFoot=(ws,r,n,t)=>{n=Math.max(n,8);ws.mergeCells(r,1,r,n);const c=ws.getCell(r,1);c.value=t;c.font={italic:true,size:9,color:{argb:XS.GRAY}};c.alignment={wrapText:true,vertical:'top'};ws.getRow(r).height=30};
+
+function summarySheet(wb,C,ref,W,day){
+  const T=cTot(C),ws=wb.addWorksheet('SUMMARY',{views:[{state:'frozen',ySplit:9,showGridLines:false}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  const cols=['OFFER','OFFER NAME','REGION','SHIP POINT','STYLES','UNITS','VALUE','MOQ','MOQ STATUS'];
+  ws.columns=[18,34,11,16,9,11,14,12,20].map(w=>({width:w}));
+  xBand(ws,1,9,`NLR TRADE · BID ${ref} · ${C.length} OFFERS`,XS.NAVY,{bold:true,size:14,color:{argb:XS.WHITE}});
+  xBand(ws,2,9,`${C.length} Offers | ${T.u.toLocaleString('en-US')} Units | ${usd(T.v)}${T.open?' + whole lot':''} | ${day} | CONFIDENTIAL`,XS.NAVY2,{italic:true,size:10,color:{argb:'FFD6E0F0'}});
+  xInfo(ws,idRows(ref,W),[['Date',day],['Offers',C.length+' (one tab each)'],['Total units',fmt(T.u)],['Total value',usd(T.v)+(T.open?' + whole lot':'')]]);
+  ws.getRow(7).height=8;
+  cols.forEach((c,i)=>{for(const r of[8,9]){const x=ws.getCell(r,i+1);x.fill=xFill(XS.NAVY);x.font={bold:true,size:10,color:{argb:XS.WHITE}};x.alignment={horizontal:'center',vertical:'middle',wrapText:true};x.border=xBox}ws.getCell(8,i+1).value=c});
+  ws.getRow(8).height=24;ws.getRow(9).height=20;ws.getCell(9,1).value='TOTAL';ws.getCell(9,1).alignment={horizontal:'left',vertical:'middle'};
+  const e=9+C.length;[[5,T.n,'#,##0'],[6,T.u,'#,##0'],[7,T.v,'"$"#,##0.00']].forEach(([c,res,f])=>{const L=ws.getColumn(c).letter,x=ws.getCell(9,c);x.value={formula:`SUBTOTAL(109,${L}10:${L}${e})`,result:res};x.numFmt=f});
+  C.forEach((x,i)=>{const R=10+i,o=x.o,bg=XS.ROW[i%2];ws.getRow(R).height=20;
+    [oLabel(o),o.title,o.region,o.ship,x.n,x.u,x.v,o.moq,x.all?'Whole lot':moqTxt(o,x.u)].forEach((v,j)=>{const c=ws.getCell(R,j+1);c.value=v==null||v==='None'?null:v;c.fill=xFill(bg);c.border=xBox;c.font={size:10,bold:j===6};c.alignment={vertical:'middle',horizontal:j>=4?'center':'left'}});
+    ws.getCell(R,5).numFmt='#,##0';ws.getCell(R,6).numFmt='#,##0';ws.getCell(R,7).numFmt='"$"#,##0.00';
+    if(/Below/.test(ws.getCell(R,9).value))ws.getCell(R,9).font={size:10,bold:true,color:{argb:'FF9A3412'}}});
+  xFoot(ws,e+2,9,footTxt(ref,W));
+}
+
+function offerSheet(wb,name,x,ref,W,day,pngs){
+  const o=x.o,L=x.L,all=x.all,tu=x.u,tv=x.v||0;
+  const ws=wb.addWorksheet(name,{views:[{state:'frozen',xSplit:1,ySplit:9,showGridLines:false}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+  const sizes=[...new Set(L.flatMap(({s,q})=>Object.keys(q).map(k=>s.sz[k][0])))].sort(zCmp);
+  const fixed=['IMAGE','STYLE #','COLOR','DESCRIPTION','GENDER','PRICE','MSRP'], tail=['TOTAL QTY','LINE VALUE'];
+  const cols=[...fixed,...sizes,...tail], nC=cols.length, cS=fixed.length+1, cE=cS+sizes.length-1, cT=cE+1, cV=cT+1;
+  const Wd={IMAGE:12,'STYLE #':16,COLOR:16,DESCRIPTION:34,GENDER:10,PRICE:11,MSRP:11,'TOTAL QTY':11,'LINE VALUE':14};
+  ws.columns=cols.map(c=>({width:Wd[c]||(String(c).length>3?8:6)}));
+  xBand(ws,1,nC,`NLR TRADE · BID ${ref} · ${o.title.toUpperCase()}`,XS.NAVY,{bold:true,size:14,color:{argb:XS.WHITE}});
+  xBand(ws,2,nC,`${pl(L.length||o.styleCount,'Style')} | ${tu.toLocaleString('en-US')} Units | ${all?'Whole lot':usd(tv)} | ${day} | CONFIDENTIAL`,XS.NAVY2,{italic:true,size:10,color:{argb:'FFD6E0F0'}});
+  xInfo(ws,idRows(ref,W),[['Offer',o.region==='On hand'?'NLR stock on hand':o.ref+' '+o.region],['Ship point',o.ship],['MOQ',o.moq&&o.moq!=='None'?o.moq:'No minimum'],['Lead time',o.lead]]);
+  ws.getRow(7).height=8;
+  const H=8,T=9,D0=10, dEnd=D0+Math.max(L.length,1)-1, CL=n=>ws.getColumn(n).letter;
+  cols.forEach((c,i)=>{const h=ws.getCell(H,i+1);h.value=zVal(String(c));for(const r of[H,T]){const e=ws.getCell(r,i+1);e.fill=xFill(XS.NAVY);e.font={bold:true,size:10,color:{argb:XS.WHITE}};e.alignment={horizontal:'center',vertical:'middle',wrapText:true};e.border=xBox}});
+  ws.getRow(H).height=30;ws.getRow(T).height=20;
+  ws.getCell(T,2).value='TOTAL';ws.getCell(T,2).alignment={horizontal:'left',vertical:'middle'};
+  for(let c=cS;c<=cV;c++){const isV=c===cV;const res=c===cT?tu:isV?tv:L.reduce((a,l)=>a+(l.q[Object.keys(l.q).find(k=>l.s.sz[k][0]===sizes[c-cS])]||0),0);ws.getCell(T,c).value={formula:`SUBTOTAL(109,${CL(c)}${D0}:${CL(c)}${dEnd})`,result:res};ws.getCell(T,c).numFmt=isV?'"$"#,##0.00':'#,##0'}
+  const bl={style:'thin',color:{argb:XS.BLUE}};
+  L.forEach((l,i)=>{const R=D0+i,bg=XS.ROW[i%2];ws.getRow(R).height=64;
+    const by={};for(const[k,v]of Object.entries(l.q))by[l.s.sz[k][0]]=v;
+    const vals=[null,l.s.s,l.s.c,l.s.d,l.s.g,l.s.p,l.s.m||null,...sizes.map(z=>by[z]||null),{formula:`SUM(${CL(cS)}${R}:${CL(cE)}${R})`,result:l.u},{formula:`${CL(6)}${R}*${CL(cT)}${R}`,result:l.v}];
+    vals.forEach((v,j)=>{const c=ws.getCell(R,j+1);c.value=v;c.fill=xFill(j===0?XS.WHITE:bg);c.border=j===0?{top:bl,left:bl,bottom:bl,right:bl}:xBox;c.alignment={vertical:'middle',horizontal:j>=5?'center':'left',wrapText:j===3};c.font={size:10}});
+    ws.getCell(R,6).numFmt='"$"#,##0.00';ws.getCell(R,6).font={size:10,bold:true,color:{argb:XS.GREEN}};
+    ws.getCell(R,7).numFmt='"$"#,##0.00';ws.getCell(R,7).font={size:10,color:{argb:XS.GRAY}};
+    ws.getCell(R,cT).numFmt='#,##0';ws.getCell(R,cT).font={size:10,bold:true};ws.getCell(R,cV).numFmt='"$"#,##0.00';ws.getCell(R,cV).font={size:10,bold:true};
+    if(pngs[i]){const id=wb.addImage({base64:pngs[i],extension:'png'});ws.addImage(id,{tl:{col:0.08,row:R-1+0.06},ext:{width:78,height:78},editAs:'oneCell'})}
+  });
+  if(!L.length){ws.getCell(D0,2).value=`Whole lot: ${o.styleCount.toLocaleString('en-US')} styles, ${o.units.toLocaleString('en-US')} units. Full manifest from NLR.`;ws.getCell(D0,2).font={bold:true}}
+  xFoot(ws,dEnd+2,nC,footTxt(ref,W));
+}
+
+function linesSheet(wb,C,ref){
+  const wl=wb.addWorksheet('LINES',{views:[{state:'frozen',ySplit:1}]});
+  const lc=['BID REF','OFFER','STYLE #','COLOR','DESCRIPTION','GENDER','SIZE','UPC','QTY','PRICE','LINE VALUE'];
+  wl.columns=[14,18,16,16,34,10,8,16,8,11,13].map(w=>({width:w}));
+  lc.forEach((c,i)=>{const x=wl.getCell(1,i+1);x.value=c;x.fill=xFill(XS.NAVY);x.font={bold:true,size:10,color:{argb:XS.WHITE}};x.alignment={horizontal:'center',vertical:'middle'};x.border=xBox});
+  wl.getRow(1).height=22;
+  const all=C.flatMap(x=>x.L.map(l=>({x,l})));
+  const lead0=all.some(({l})=>Object.keys(l.q).some(k=>{const u=(l.s.upc||{})[l.s.sz[k][0]]||'';return/^0/.test(u)&&u.length<=12}));
+  let r=2,tu=0,tv=0;
+  all.forEach(({x,l})=>Object.keys(l.q).sort((a,c)=>zCmp(l.s.sz[a][0],l.s.sz[c][0])).forEach(k=>{const z=l.s.sz[k][0],u=(l.s.upc||{})[z],q=l.q[k],bg=XS.ROW[r%2];tu+=q;tv+=q*l.s.p;
+    const vals=[ref,oLabel(x.o),l.s.s,l.s.c,l.s.d,l.s.g,zVal(z),u&&/^\d{6,14}$/.test(u)?Number(u):(u||null),q,l.s.p,{formula:`I${r}*J${r}`,result:q*l.s.p}];
+    vals.forEach((v,j)=>{const c=wl.getCell(r,j+1);c.value=v;c.fill=xFill(bg);c.border=xBox;c.font={size:10};c.alignment={vertical:'middle',horizontal:j>=6?'center':'left'}});
+    wl.getCell(r,8).numFmt=lead0?'000000000000':'0';wl.getCell(r,10).numFmt='"$"#,##0.00';wl.getCell(r,11).numFmt='"$"#,##0.00';r++}));
+  if(r>2){const x=(c,v,fm)=>{const e=wl.getCell(r,c);e.value=v;e.fill=xFill(XS.NAVY);e.font={bold:true,color:{argb:XS.WHITE}};e.border=xBox;e.alignment={horizontal:'center'};if(fm)e.numFmt=fm};
+    for(let c=1;c<=11;c++)x(c,null);x(1,'TOTAL');x(9,{formula:`SUM(I2:I${r-1})`,result:tu},'#,##0');x(11,{formula:`SUM(K2:K${r-1})`,result:tv},'"$"#,##0.00')}
+}
+
+async function bidXlsx(ref){
+  const X=await loadXL(),C=cart(),W=who(),today=new Date(),day=today.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  if(!C.length)throw'Your cart is empty.';
+  const wb=new X.Workbook();wb.creator='NLR Trade';wb.created=today;
+  const multi=C.length>1, used=new Set(['SUMMARY','LINES']);
+  const sName=o=>{const b=oLabel(o).replace(/[\[\]:*?\/\\']/g,' ').replace(/\s+/g,' ').trim().slice(0,28);let n=b,i=2;while(used.has(n.toUpperCase()))n=b.slice(0,26)+' '+i++;used.add(n.toUpperCase());return n};
+  if(multi)summarySheet(wb,C,ref,W,day);
+  for(const x of C)offerSheet(wb,multi?sName(x.o):'BID',x,ref,W,day,await Promise.all(x.L.map(l=>toPng(l.s.img))));
+  linesSheet(wb,C,ref);
+  const buf=await wb.xlsx.writeBuffer();
+  const tag=multi?C.length+' offers':oLabel(C[0].o);
+  return{name:`NLR Bid ${ref} ${tag.replace(/[\\/:*?"<>|_]/g,' ')}.xlsx`,blob:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})};
+}
+
+const busy=on=>{for(const id of['bDl','bCopy'])$('#'+id).disabled=on};
+const saveFile=(name,blob)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)};
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement('textarea');x.value=t;$('#dlg').append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}x.remove();return ok}};
+const showRef=(ref,what)=>{$('#bOut').innerHTML=`<div class="done">${what} Your bid reference is <strong>${esc(ref)}</strong>. ${esc(how())}</div>`;$('#bHow').textContent=''};
+let dl=null; if(!REMOTE)window.claude?.use?.('downloads').then(x=>{dl=x}).catch(()=>{});
+$('#bDl').onclick=async()=>{busy(true);const t=$('#bDl').textContent;$('#bDl').textContent='Building file…';try{const ref=await getRef(),x=await bidXlsx(ref);
+    if(!REMOTE&&dl)await dl.save({filename:x.name,data:x.blob});else saveFile(x.name,x.blob);
+    showRef(ref,'Saved <strong>'+esc(x.name)+'</strong>.')}catch(e){toast(String(e))}finally{busy(false);$('#bDl').textContent=t}};
+$('#bCopy').onclick=async()=>{busy(true);try{const ref=await getRef(),r=record(ref);
+    if(await copyText(r.tsv))showRef(ref,'Copied as a table. Paste it into Excel or an email.');else toast('Copy was blocked by the browser. Use Download.')}catch(e){toast(String(e))}finally{busy(false)}};
+$('#hq').addEventListener('input',e=>{hq=e.target.value;if(!$('#hres')){const o=findO();location.hash=RK(o?o.region:region)}else homeList()});
+$('#nav').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){hq='';$('#hq').value='';location.hash=g.dataset.go}});
+addEventListener('hashchange',route);
+const fail=t=>app.innerHTML=`<div class="wrap" style="padding:60px 20px;max-width:640px"><h1 style="font-size:26px">${esc(t)}</h1><p class="note">If you were sent this link by NLR Trade, ask your NLR contact for a new one.</p></div>`;
+if(REMOTE){if(!KEY)fail('This link is not active.');else srv('getData',KEY).then(r=>{if(!r||!r.ok)return fail('This link is not active.');D=typeof r.data==='string'?JSON.parse(r.data):r.data;$('#asOf').textContent=D.asOf;BUYER={company:r.company,email:r.email||''};GEN=!BUYER.email;$('#whoName').textContent=r.company;if(GEN)$('.who').style.display='none';route()}).catch(()=>fail('Could not load offers. Refresh to try again.'))}
+else fetch('data.json').then(r=>r.json()).then(d=>{D=d;if(GEN){BUYER={company:'Generic link',email:''};$('.who').style.display='none'}$('#asOf').textContent=D.asOf;route()}).catch(()=>fail('Could not load offers.'));
+}
+</script>
+</body>
+</html>
