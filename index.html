@@ -34,7 +34,7 @@ header.top .wrap{display:flex;align-items:center;gap:8px 18px;min-height:56px;fl
 .pics{display:grid;background:var(--ph);aspect-ratio:4/3;border-bottom:1px solid var(--line)}
 .pics div{background:var(--ph) center/contain no-repeat}
 .pics div{background-size:82% auto}
-.pics.nopic{display:grid;place-content:center;text-align:center;gap:2px;background:repeating-linear-gradient(135deg,var(--mist) 0 12px,var(--card) 12px 24px)}.pics.nopic b{font:500 26px 'Space Grotesk'}.pics.nopic small{font-size:13px;color:var(--mut)}
+.pics.nopic{display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;background:#fff;color:#1F3864}.pics.nopic b{font:600 28px/1.1 'Space Grotesk';letter-spacing:.06em;text-transform:uppercase;padding:0 14px}.pics.nopic i{display:block;width:44px;height:3px;background:#2F5597;border-radius:2px}
 .oc .body{padding:12px 14px 14px;display:grid;gap:4px}
 .oc .l2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px;color:var(--mut)}.oc .l2 b{font:500 16px 'Space Grotesk';color:var(--ink)}
 .oc h3{font-size:17px;line-height:1.2;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.oc h3 .badge{margin:0}
@@ -229,7 +229,7 @@ function homeList(){
     const im=o.styles.find(s=>s.img);
     const sub=r==='On hand'?`${pl(o.styleCount,'style')} · ${fmt(o.units)} units`:`#${esc(o.ref)} · ${fmt(o.units)} units`;
     const terms=r==='On hand'?'Ships now':`MOQ ${esc(o.moq)} · ${esc(o.lead)}`;
-    return `<a class="oc" href="#${slug(o.id)}">${im?`<div class="pics"><div style="background-image:url('${esc(im.img)}')"></div></div>`:`<div class="pics nopic"><b>${esc(o.brand)}</b><small>Photos on request</small></div>`}<div class="body">
+    return `<a class="oc" href="#${slug(o.id)}">${im?`<div class="pics"><div style="background-image:url('${esc(im.img)}')"></div></div>`:`<div class="pics nopic" aria-hidden="true"><b>${esc(o.brand==='Multi'?o.title.split(' · ')[0]:o.brand)}</b><i></i></div>`}<div class="body">
       <h3>${esc(title(o))}${badges(o)}</h3>
       <div class="l2"><span>${sub}</span></div>
       <div class="l2"><span>${terms}</span><b>${pr(o)}</b></div></div></a>`};
