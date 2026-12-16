@@ -139,7 +139,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:20px;padding-b
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="logo" href="#on-hand">NLR<b>.</b> Offers</a><nav class="nav" id="nav" aria-label="Offer groups"></nav><div class="tsearch"><input type="search" id="hq" placeholder="Search brand, style # or UPC" aria-label="Search every offer"></div><span class="who">Private link for <strong id="whoName">Sample Buyer</strong></span></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="#on-hand">NLR<b>.</b> Offers</a><nav class="nav" id="nav" aria-label="Offer groups"></nav><div class="tsearch"><input type="search" id="hq" placeholder="Search brand, style # or UPC" aria-label="Search every offer"></div><span class="who" style="display:none">Private link for <strong id="whoName"></strong></span></div></header>
 <main id="app"><div class="wrap" style="padding:40px 20px">Loading offers…</div></main>
 <footer><div class="wrap"><span>All offers subject to prior sale.</span><span>First come, first served.</span><span>Pricing is per unit, ship point as stated.</span><span>Photos are for reference; the manifest governs.</span><span>NLR Trade · updated <span id="asOf"></span></span></div></footer>
 <dialog id="dlg"><form id="bidForm" method="dialog">
@@ -494,8 +494,8 @@ $('#hq').addEventListener('input',e=>{hq=e.target.value;if(!$('#hres')){const o=
 $('#nav').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){hq='';$('#hq').value='';location.hash=g.dataset.go}});
 addEventListener('hashchange',route);
 const fail=t=>app.innerHTML=`<div class="wrap" style="padding:60px 20px;max-width:640px"><h1 style="font-size:26px">${esc(t)}</h1><p class="note">If you were sent this link by NLR Trade, ask your NLR contact for a new one.</p></div>`;
-if(REMOTE){if(!KEY)fail('This link is not active.');else srv('getData',KEY).then(r=>{if(!r||!r.ok)return fail('This link is not active.');D=typeof r.data==='string'?JSON.parse(r.data):r.data;$('#asOf').textContent=D.asOf;BUYER={company:r.company,email:r.email||''};GEN=!BUYER.email;$('#whoName').textContent=r.company;if(GEN)$('.who').style.display='none';route()}).catch(()=>fail('Could not load offers. Refresh to try again.'))}
-else fetch('data.json').then(r=>r.json()).then(d=>{D=d;if(GEN){BUYER={company:'Generic link',email:''};$('.who').style.display='none'}$('#asOf').textContent=D.asOf;route()}).catch(()=>fail('Could not load offers.'));
+if(REMOTE){if(!KEY)fail('This link is not active.');else srv('getData',KEY).then(r=>{if(!r||!r.ok)return fail('This link is not active.');D=typeof r.data==='string'?JSON.parse(r.data):r.data;$('#asOf').textContent=D.asOf;BUYER={company:r.company,email:r.email||''};GEN=!BUYER.email;$('#whoName').textContent=r.company;if(!GEN)$('.who').style.display='';route()}).catch(()=>fail('Could not load offers. Refresh to try again.'))}
+else fetch('data.json').then(r=>r.json()).then(d=>{D=d;if(GEN){BUYER={company:'Generic link',email:''};}else{$('#whoName').textContent=BUYER.company;$('.who').style.display=''}$('#asOf').textContent=D.asOf;route()}).catch(()=>fail('Could not load offers.'));
 }
 </script>
 </body>
