@@ -1,3 +1,4 @@
 # NLR Offers
 
-Buyer page for offers.nlrtrade.com. The page holds no offer data: offers load from the NLR Hub only with a valid link key.
+Buyer offers page for NLR Trade, served at https://nlrtrade.github.io/?k=KEY.
+Offer data comes from the NLR Hub through its Apps Script API; each buyer link carries its own key.
