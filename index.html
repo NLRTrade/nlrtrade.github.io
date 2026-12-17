@@ -167,8 +167,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:20px;padding-b
 // ===== SITE SETTINGS: the only text you edit by hand. Offer data comes from the Hub. =====
 const SITE={
   'on-hand':{tab:'On hand · ships now',title:'NLR stock on hand, ready to ship',intro:'In our New York warehouse today, no minimum. Open a brand to see every style, size and price.'},
-  domestic:{tab:'Domestic · in stock USA',title:'Branded closeouts, in stock in the USA',intro:'Ships in about two weeks from New York. Open an offer to see every style, size run and price.'},
-  'ex-works':{tab:'Ex-Works · import',title:'Branded stock for import, sold Ex-Works',intro:'Container-size lots with 5K MOQ and around 45 days lead time. Same goods as our domestic offers, priced for import.'},
+  domestic:{tab:'Domestic · in stock USA',title:'Branded closeouts, in stock in the USA',intro:''},
+  'ex-works':{tab:'Ex-Works · import',title:'Branded stock for import, sold Ex-Works',intro:''},
   bidEmail:'',   // address buyers email their bid file to; blank = "your NLR contact"
   bidHow:'Email the bid file to {to} from {email}. NLR checks the bid reference on the file before confirming. Nothing is final until NLR confirms in writing.'
 };
@@ -234,7 +234,7 @@ function homeList(){
       <div class="l2"><span>${sub}</span></div>
       <div class="l2"><span>${terms}</span><b>${pr(o)}</b></div></div></a>`};
   const units=list.reduce((a,o)=>a+o.units,0);
-  out.innerHTML=`<div class="ctx"><span><strong>${list.length}</strong> ${r==='On hand'?'brands':'offers'} · <strong>${fmt(units)}</strong> units</span><span>${esc(SITE[RK(r)].intro)}</span></div>
+  out.innerHTML=`<div class="ctx"><span><strong>${list.length}</strong> ${r==='On hand'?'brands':'offers'} · <strong>${fmt(units)}</strong> units</span>${SITE[RK(r)].intro?`<span>${esc(SITE[RK(r)].intro)}</span>`:''}</div>
     <div class="grid">${list.map(card).join('')}</div>`;
   sharpCovers(list,r);
 }
