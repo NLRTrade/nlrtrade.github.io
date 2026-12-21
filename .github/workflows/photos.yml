@@ -1,0 +1,51 @@
+# Site photos housekeeping.
+# 1. Batches: the Hub's publish script pushes branch photo-incoming = main + incoming/<batch>.zip (one upload per batch
+#    instead of one per photo). This job copies the photos into p/ on main and deletes photo-incoming.
+# 2. Sizes: p/sizes.json lists every photo's short side in px, so the Hub knows which photos are sharp.
+# Then it asks GitHub Pages to rebuild. Photos only: no prices or offer data ever go in this repo.
+name: Site photos
+on:
+  push:
+    branches: [photo-incoming, main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: site-photos
+  cancel-in-progress: false
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Unpack the batch into p/
+        if: github.ref == 'refs/heads/photo-incoming'
+        run: |
+          git fetch -q --depth 1 origin "$GITHUB_SHA"
+          mkdir -p /tmp/in
+          for z in $(git ls-tree -r --name-only "$GITHUB_SHA" incoming/ | grep '\.zip$'); do
+            git show "$GITHUB_SHA:$z" > "/tmp/in/$(basename "$z")"
+          done
+          python3 .github/photos.py unpack /tmp/in
+      - name: Photo sizes
+        run: python3 .github/photos.py sizes
+      - name: Commit to main
+        run: |
+          git config user.name "NLR Trade"
+          git config user.email "215908011+KasperTheFriendly@users.noreply.github.com"
+          git add p/
+          if git diff --cached --quiet; then echo "nothing new"; else
+            git commit -q -m "Site photos: $(cat /tmp/msg 2>/dev/null || echo sizes)"
+            for i in 1 2 3 4 5; do git push -q origin HEAD:main && break; sleep 5; git pull -q --rebase origin main; done
+          fi
+      - name: Clear the batch and rebuild the site
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" = "refs/heads/photo-incoming" ]; then git push -q origin --delete photo-incoming || true; fi
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" --silent || true
