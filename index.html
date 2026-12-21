@@ -5,8 +5,18 @@
 <meta name="nlr-k" content="<?= k ?>">
 <meta name="nlr-api" content="https://script.google.com/macros/s/AKfycbyixBUcVDGN9ChzrL9JvinWMEDYdR6SEioHordauPDZJDBwt8Lc2RviORqFG2V-QzFk1w/exec">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NLR Trade buyer offers</title>
-<meta name="claude:search" content="A private wholesale buyer portal mockup listing branded footwear and apparel closeout offers, split into domestic in-stock and ex-works import offers. Buyers open an offer, browse styles with photos, size runs and prices, and enter quantities per size to submit a bid. Looks like a clean B2B line sheet or digital showroom.">
+<title>NLR Trade · Wholesale Offers</title>
+<meta name="description" content="Private wholesale offers from NLR Trade: branded footwear and apparel, in stock in the USA and for import.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="NLR Trade">
+<meta property="og:title" content="NLR Trade · Wholesale Offers">
+<meta property="og:description" content="Branded footwear and apparel offers for wholesale buyers. Private buyer link from NLR Trade.">
+<meta property="og:image" content="https://nlrtrade.github.io/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="NLR Trade · Wholesale Offers">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="A private wholesale buyer portal listing branded footwear and apparel closeout offers, split into domestic in-stock and ex-works import offers. Buyers open an offer, browse styles with photos, size runs and prices, and enter quantities per size to submit a bid. Looks like a clean B2B line sheet or digital showroom.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -133,6 +143,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:20px;padding-b
 .warn{background:#fff1e0;color:#6b3a00;border-radius:10px;padding:10px 12px;font-size:14px}
 .tray .warn{flex-basis:100%;order:9;padding:6px 10px;font-size:13px}
 .ph[data-zoom],.th[data-zoom]{cursor:zoom-in}
+.more{padding:18px 0 30px;text-align:center;color:var(--mut);font-size:14px}
 #lb{max-width:min(620px,94vw);padding:18px}#lb img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#fff;border-radius:10px;image-rendering:auto}#lb p{margin:10px 0;font-size:14px;color:var(--mut)}#lb p b{color:var(--ink)}
 .tw{border:1px solid var(--line);border-radius:14px;overflow-x:auto;margin-bottom:140px;background:var(--card)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
@@ -188,7 +199,20 @@ const GC=['#1f4fd1','#5b82ee','#98b2f5','#c9d6fa','#7c8597'];
 // Three ways the page runs: inside the Apps Script web app (GAS), on its own address calling the Hub API (LIVE), or locally on sample data.
 const GAS=!!(window.google&&google.script&&google.script.run), API=(document.querySelector('meta[name=nlr-api]')||{}).content||'';
 const LIVE=!GAS&&!!API&&!/^(localhost|127\.|$)/.test(location.hostname)&&location.protocol==='https:', REMOTE=GAS||LIVE;
-const KEY=GAS?((document.querySelector('meta[name=nlr-k]')||{}).content||''):(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');
+// The key comes from the link once, is kept on this device, and is taken out of the address bar.
+const KEY_URL=(new URLSearchParams(location.search).get('k')||'').replace(/[^A-Za-z0-9]/g,'');
+const KEY=GAS?((document.querySelector('meta[name=nlr-k]')||{}).content||''):(KEY_URL||(()=>{try{return localStorage.getItem('nlrK')||''}catch(e){return ''}})());
+const DEV=(()=>{try{let d=localStorage.getItem('nlrDev');if(!d){d=Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);localStorage.setItem('nlrDev',d)}return d}catch(e){return 'nostore'}})();
+// Photos are files on the site (p/...); they load only when they scroll into view.
+const PICBASE='https://nlrtrade.github.io/', pic=s=>s&&!/^(data:|https?:|blob:)/.test(s)?PICBASE+s:(s||'');
+const bgIO='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.style.backgroundImage=`url("${t.dataset.bg}")`;t.removeAttribute('data-bg');bgIO.unobserve(t)}),{rootMargin:'800px 0px'}):null;
+const bgScan=()=>{for(const el of document.querySelectorAll('[data-bg]')){if(bgIO)bgIO.observe(el);else{el.style.backgroundImage=`url("${el.dataset.bg}")`;el.removeAttribute('data-bg')}}};
+new MutationObserver(bgScan).observe(document.body,{childList:true,subtree:true});
+const bgA=img=>img?` data-bg="${esc(pic(img))}"`:'';
+// Offer styles load when an offer is first opened (or ahead of time in the background).
+const OL={}, track=(ev,offer,detail)=>{if(REMOTE)srv('track',KEY,{dev:DEV,ev,offer:offer||'',detail:detail||''}).catch(()=>{})}, SEEN={};
+const loadOffer=o=>o.full?Promise.resolve(o):OL[o.id]||(OL[o.id]=srv('getOffer',KEY,{id:o.id}).then(r=>{if(!r||!r.ok)throw r&&r.msg||'Could not load this offer. Refresh to try again.';o.styles=r.styles;o.full=true;return o}).catch(e=>{delete OL[o.id];throw e}));
+const prefetch=list=>{const q=list.filter(o=>!o.full&&o.styleCount<=1500).sort((a,b)=>a.styleCount-b.styleCount);let run=0;const next=()=>{while(run<2&&q.length){const o=q.shift();run++;loadOffer(o).catch(()=>{}).finally(()=>{run--;next()})}};next()};
 const srv=(fn,...a)=>GAS?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>no(e.message||String(e)))[fn](...a))
   :fetch(API+'?api='+fn+'&k='+encodeURIComponent(a[0])+(a[1]?'&s='+encodeURIComponent(JSON.stringify(a[1])):'')).then(r=>{if(!r.ok)throw 'Server error '+r.status;return r.json()});
 let BUYER={company:'Sample Buyer',email:'buyer@example.com'}, curRef=null, GEN=/[?&]generic\b/.test(location.search), LOT={};
@@ -203,7 +227,7 @@ const DAY=864e5, today=()=>{const t=Date.parse(D.asOf);return isNaN(t)?Date.now(
 const badges=o=>{let h='';const r=Date.parse(o.received),x=Date.parse(o.expires);
   if(!isNaN(r)&&today()-r<=7*DAY)h+='<span class="badge">New this week</span>';
   if(!isNaN(x)&&x>=today()-DAY)h+=`<span class="badge end">Ends ${new Date(x).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}</span>`;return h};
-const thumb=(s,i)=>s.img?`<div class="th" data-zoom="${i}" style="background-image:url('${esc(s.img)}')" role="img" aria-label="Photo of ${esc(s.s)}"></div>`:'<div class="th none"></div>';
+const thumb=(s,i)=>s.img?`<div class="th" data-zoom="${i}"${bgA(s.img)} role="img" aria-label="Photo of ${esc(s.s)}"></div>`:'<div class="th none"></div>';
 
 function nav(cur){
   $('#nav').innerHTML=REGIONS.map(x=>{const l=D.offers.filter(o=>o.region===x);return `<button data-go="${RK(x)}" aria-current="${x===cur}">${esc(x)}<small>${l.length}</small></button>`}).join('');
@@ -213,41 +237,38 @@ function home(r){
   app.innerHTML=`<div class="wrap"><div id="hres"></div></div>`;
   homeList();
 }
+let SQ=0;   // search ticket: only the newest answer is shown
+function showHits(n,hits){const out=$('#hres');if(!out)return;
+  out.innerHTML=`<div class="ctx"><span><strong>${fmt(n)}</strong> styles match “${esc(hq)}” across all offers</span>${n>60?'<span>Showing the first 60. Add more of the style # to narrow it.</span>':''}</div>
+    <div class="hits">${hits.map(([o,s])=>`<a class="hit" href="#${slug(o.id)}" data-q="${esc(s.s)}">${s.img?`<div class="th"${bgA(s.img)}></div>`:'<div class="th none"></div>'}
+      <div><h3>${esc(s.d)}</h3><div class="meta">${esc(s.b||o.brand)} · ${esc(s.s)}${s.c?' · '+esc(s.c):''} · ${esc(s.g)}</div><div class="meta"><strong>${esc(o.region)}</strong> · ${esc(o.title)}</div></div>
+      <div class="r"><b>${usd(s.p)}</b>${fmt(s.u)} units</div></a>`).join('')||'<p class="note">Nothing matches. Try the brand, part of the style #, or a full UPC.</p>'}</div>`}
 function homeList(){
   const r=region, list=D.offers.filter(o=>o.region===r), q=hq.toLowerCase().trim(), out=$('#hres');
   if(!out)return;
   if(q.length>=2){
+    if(REMOTE){   // search runs on the server across every style of every offer
+      const tk=++SQ;if(!out.querySelector('.hits'))out.innerHTML='<div class="ctx"><span>Searching every offer…</span></div>';
+      clearTimeout(homeList._t);homeList._t=setTimeout(()=>srv('search',KEY,{q,region:r}).then(x=>{if(tk!==SQ)return;if(!x||!x.ok)throw 0;
+        showHits(x.n,x.hits.map(h=>[D.offers.find(o=>o.id===h.o),h.s,h.i]).filter(h=>h[0]))}).catch(()=>{if(tk===SQ&&$('#hres'))$('#hres').innerHTML='<p class="note">Search did not go through. Try again.</p>'}),300);return}
     const hits=[];
     for(const o of D.offers)o.styles.forEach((s,i)=>{if((s.b+' '+s.s+' '+s.c+' '+s.d+' '+o.brand+' '+Object.values(s.upc||{}).join(' ')).toLowerCase().includes(q))hits.push([o,s,i])});
     hits.sort((a,b)=>(a[0].region===r?0:1)-(b[0].region===r?0:1)||b[1].u-a[1].u);
-    out.innerHTML=`<div class="ctx"><span><strong>${fmt(hits.length)}</strong> styles match “${esc(hq)}” across all offers</span>${hits.length>60?'<span>Showing the first 60. Add more of the style # to narrow it.</span>':''}</div>
-    <div class="hits">${hits.slice(0,60).map(([o,s])=>`<a class="hit" href="#${slug(o.id)}" data-q="${esc(s.s)}">${s.img?`<div class="th" style="background-image:url('${esc(s.img)}')"></div>`:'<div class="th none"></div>'}
-      <div><h3>${esc(s.d)}</h3><div class="meta">${esc(s.b||o.brand)} · ${esc(s.s)}${s.c?' · '+esc(s.c):''} · ${esc(s.g)}</div><div class="meta"><strong>${esc(o.region)}</strong> · ${esc(o.title)}</div></div>
-      <div class="r"><b>${usd(s.p)}</b>${fmt(s.u)} units</div></a>`).join('')||'<p class="note">Nothing matches. Try the brand, part of the style #, or a full UPC.</p>'}</div>`;
-    return}
+    showHits(hits.length,hits.slice(0,60));return}
+  ++SQ;
   const card=o=>{
-    const im=COVER[o.id];   // sharpest photo in the offer (set by sharpCovers), else the brand tile
+    // cover = sharpest photo in the offer, chosen at publish (under 150px: clean brand tile). Never enlarged past 1.6x.
+    const im=o.cover?{img:pic(o.cover.img),fit:o.cover.px>=300?'82% auto':`min(82%,${Math.round(o.cover.px*1.6)}px) auto`}:null;
     const sub=r==='On hand'?`${pl(o.styleCount,'style')} · ${fmt(o.units)} units`:`#${esc(o.ref)} · ${fmt(o.units)} units`;
     const terms=r==='On hand'?'Ships now':`MOQ ${esc(o.moq)} · ${esc(o.lead)}`;
-    return `<a class="oc" data-cover="${esc(o.id)}" href="#${slug(o.id)}">${im?`<div class="pics"><div style="background-image:url('${esc(im.img)}');background-size:${im.fit}"></div></div>`:`<div class="pics nopic" aria-hidden="true"><b>${esc(o.brand==='Multi'?o.title.split(' · ')[0]:o.brand)}</b><i></i></div>`}<div class="body">
+    return `<a class="oc" data-cover="${esc(o.id)}" href="#${slug(o.id)}">${im?`<div class="pics"><div${bgA(im.img)} style="background-size:${im.fit}"></div></div>`:`<div class="pics nopic" aria-hidden="true"><b>${esc(o.brand==='Multi'?o.title.split(' · ')[0]:o.brand)}</b><i></i></div>`}<div class="body">
       <h3>${esc(title(o))}${badges(o)}</h3>
       <div class="l2"><span>${sub}</span></div>
       <div class="l2"><span>${terms}</span><b>${pr(o)}</b></div></div></a>`};
   const units=list.reduce((a,o)=>a+o.units,0);
   out.innerHTML=`<div class="ctx"><span><strong>${list.length}</strong> ${r==='On hand'?'brands':'offers'} · <strong>${fmt(units)}</strong> units</span>${SITE[RK(r)].intro?`<span>${esc(SITE[RK(r)].intro)}</span>`:''}</div>
     <div class="grid">${list.map(card).join('')}</div>`;
-  sharpCovers(list,r);
-}
-// Card cover = the sharpest photo among the offer's styles. Thumbnails under COVER_MIN px are not used (blurry);
-// those cards keep the clean brand tile. Photos are never enlarged past 1.6x their real size.
-const COVER={}, COVER_MIN=150, dimOf=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(Math.min(i.naturalWidth,i.naturalHeight));i.onerror=()=>ok(0);i.src=src});
-async function sharpCovers(list,r){
-  let changed=false;
-  for(const o of list){if(o.id in COVER)continue;
-    let best=null;for(const s of o.styles.filter(s=>s.img).slice(0,25)){const m=await dimOf(s.img);if(!best||m>best.m)best={img:s.img,m}}
-    COVER[o.id]=best&&best.m>=COVER_MIN?{img:best.img,fit:best.m>=300?'82% auto':`min(82%,${Math.round(best.m*1.6)}px) auto`}:null;
-    changed=changed||!!COVER[o.id]}
-  if(changed)for(const el of document.querySelectorAll('[data-cover]')){const c=COVER[el.dataset.cover],p=el.querySelector('.pics');if(c&&p&&p.classList.contains('nopic'))p.outerHTML=`<div class="pics"><div style="background-image:url('${esc(c.img)}');background-size:${c.fit}"></div></div>`}
+  if(REMOTE)prefetch(list);
 }
 
 function lotBox(o){
@@ -261,47 +282,65 @@ function lotBox(o){
 
 function offer(o){
   nav(o.region);
-  const genders=['All',...new Set(o.styles.map(s=>s.g))];
-  const sample=o.styles.length<o.styleCount?`Showing ${o.styles.length} of ${fmt(o.styleCount)} styles here; the full list is on the manifest.`:'';
+  if(!SEEN[o.id]){SEEN[o.id]=1;track('offer',o.id)}
+  if(!o.full){const id=o.id;loadOffer(o).then(()=>{const c=findO();if(c&&c.id===id){const y=scrollY;offer(o);scrollTo(0,y)}}).catch(e=>{const c=findO();if(c&&c.id===id&&$('#list'))$('#list').innerHTML=`<p class="note">${esc(e)}</p>`})}
+  const genders=['All',...(o.full?new Set(o.styles.map(s=>s.g)):(o.genders||[]).map(g=>g[0]))];
+  const sample='';
   app.innerHTML=`<section class="oh"><div class="wrap">
     <div class="ohtop"><button class="back" data-go="${RK(o.region)}">← ${o.region==='On hand'?'On hand':o.region+' offers'}</button><span class="meta">${badges(o)}${o.region==='On hand'?'NLR stock · in our New York warehouse':`Offer ${esc(o.ref)} · ${esc(o.region)} · ${esc(o.cat)}`}</span></div>
     <div class="ohrow"><h1>${esc(title(o))}</h1><div class="acts"><button class="btn" id="takeAll">${LOT[o.id]?'Remove whole lot from cart':'Add whole lot to cart'}</button><button class="btn ghost" id="dl">Download manifest (.xlsx)</button></div></div>
     <div class="terms">${[['Price / unit',pr(o)],['Units',fmt(o.units)],['Styles',fmt(o.styleCount)],['MOQ',o.moq],['Lead time',o.lead],['Ship point',o.ship]].map(([k,v])=>`<div>${k}<b>${esc(v)}</b></div>`).join('')}</div>
   </div></section>
   <div class="wrap">${lotBox(o)}<div class="bar">
-    ${genders.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${filt.g===g}">${esc(g)}</button>`).join('')}${o.photoCount&&o.photoCount<o.styleCount?`<button class="chip" id="photoOnly" aria-pressed="${!!filt.ph}">With photo only</button>`:''}${o.styles.some(s=>Object.keys(s.upc||{}).length)?`<button class="chip" id="showUpc" aria-pressed="${!!filt.upc}">Show UPCs</button>`:''}<button class="chip" id="viewT" aria-pressed="${filt.view==='table'}">Table view</button>
+    ${genders.map(g=>`<button class="chip" data-g="${esc(g)}" aria-pressed="${filt.g===g}">${esc(g)}</button>`).join('')}${o.photoCount&&o.photoCount<o.styleCount?`<button class="chip" id="photoOnly" aria-pressed="${!!filt.ph}">With photo only</button>`:''}${o.full&&o.styles.some(s=>Object.keys(s.upc||{}).length)?`<button class="chip" id="showUpc" aria-pressed="${!!filt.upc}">Show UPCs</button>`:''}<button class="chip" id="viewT" aria-pressed="${filt.view==='table'}">Table view</button>
     <input type="search" id="q" placeholder="Search style, color, description or UPC" value="${esc(filt.q)}" aria-label="Search styles">
     <select id="sort" aria-label="Sort"><option value="units">Most units</option><option value="price">Lowest price</option><option value="off">Biggest % off MSRP</option></select>
   </div><div class="note">Photos for ${fmt(o.photoCount)} of ${fmt(o.styleCount)} styles. Photos are for reference only: style #, color and size quantities on the manifest govern. ${sample} ${o.takeAll==='Yes'?'<strong>Sold as one lot only.</strong> Use “Add whole lot to cart” above.':'Enter the units you want under each size.'} Prices are per unit, ${o.region==='Ex-Works'?'Ex-Works':'shipping from '+esc(o.ship)}.</div>
   <div id="list"></div></div>`;
   $('#sort').value=filt.sort;
-  renderStyles(o);
+  if(o.full)renderStyles(o);else $('#list').innerHTML=`<p class="more">Loading ${pl(o.styleCount,'style')}…</p>`;
 }
 
+// The list renders PAGE styles at a time; more are added as the buyer nears the bottom (or to reach a style by number).
+const PAGE=40, more=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))moreStyles()},{rootMargin:'1200px 0px'});
+let LS={key:'',n:PAGE};
+function moreStyles(upTo){const L=LS;if(!L.l||!$('#list'))return;
+  let n=L.n+PAGE;if(upTo!=null){const p=L.l.findIndex(s=>s.i==upTo);if(p<0)return;n=Math.max(L.n,Math.ceil((p+1)/PAGE)*PAGE)}
+  if(n<=L.n&&upTo!=null)return;const add=L.l.slice(L.n,n);L.n=n;if(!add.length)return;
+  const box=$('#list '+(filt.view==='table'?'tbody':'.styles'));if(!box)return;box.insertAdjacentHTML('beforeend',add.map(L.html).join(''));moreTail()}
+function moreTail(){const L=LS,t=$('#moreS');if(!t)return;const left=L.l.length-L.n;
+  if(left>0){t.textContent=`Showing ${fmt(L.n)} of ${fmt(L.l.length)} styles · loading more as you scroll`;more.observe(t)}else{t.textContent=L.l.length>PAGE?`All ${fmt(L.l.length)} styles shown`:'';more.unobserve(t)}}
+// Redraws one style in place (the rest of a long list stays as it is).
+function redraw(o,i){const el=document.querySelector(`#list [data-i="${i}"]`),s=LS.l&&LS.l.find(x=>x.i==i);if(!el||!s)return renderStyles(o);el.outerHTML=LS.html(s);tray(o)}
 function renderStyles(o){
   let l=o.styles.map((s,i)=>({...s,i})).filter(s=>(filt.g==='All'||s.g===filt.g)&&(!filt.ph||s.img)&&(!filt.q||(s.s+' '+s.c+' '+s.d+' '+s.b+' '+Object.values(s.upc||{}).join(' ')).toLowerCase().includes(filt.q.toLowerCase().trim())));
   const off=s=>s.m?1-s.p/s.m:0;
   l.sort(filt.sort==='price'?(a,b)=>a.p-b.p:filt.sort==='off'?(a,b)=>off(b)-off(a):(a,b)=>b.u-a.u);
-  const b=bid[o.id]||{}, lot=o.takeAll==='Yes';
+  const B=()=>bid[o.id]||{}, lot=o.takeAll==='Yes';
   const sizes=(s,mine)=>`<div class="sizes">${s.sz.map(([z,q],k)=>`<label class="sz"${s.upc&&s.upc[z]?` title="UPC ${esc(s.upc[z])}"`:''}><span>${esc(z)}</span><em>${fmt(q)}</em>${filt.upc?`<i>${s.upc&&s.upc[z]?esc(s.upc[z]):'no UPC'}</i>`:''}${lot?'':`<input inputmode="numeric" data-k="${k}" data-max="${q}" placeholder="–" value="${mine[k]||''}" aria-label="Units wanted, ${esc(s.s)} size ${esc(z)}">`}</label>`).join('')}</div>`;
-  const isOn=i=>Object.values(b[i]||{}).some(v=>v>0);
-  if(!l.length){$('#list').innerHTML='<p class="note">No styles match.</p>';tray(o);return}
-  if(filt.view==='table'){
-    $('#list').innerHTML=`<div class="tw"><table class="tbl"><thead><tr><th></th><th>Style # · color</th><th>Description</th><th>Sizes: available${lot?'':' / your units'}</th><th class="n">Units</th><th class="n">Price</th><th class="n">MSRP</th><th></th></tr></thead><tbody>${l.map(s=>`<tr data-i="${s.i}" class="${isOn(s.i)?'on':''}">
+  const isOn=i=>Object.values(B()[i]||{}).some(v=>v>0);
+  if(!l.length){LS={key:'',n:PAGE};$('#list').innerHTML='<p class="note">No styles match.</p>';tray(o);return}
+  // same offer and filters as the last render: keep as many styles on screen as before (so the page doesn't jump)
+  const key=[o.id,o.styles.length,filt.g,filt.ph,filt.q,filt.sort,filt.view,filt.upc].join('|'), n=LS.key===key?LS.n:PAGE;
+  const row=s=>`<tr data-i="${s.i}" class="${isOn(s.i)?'on':''}">
       <td>${thumb(s,s.i)}</td><td><strong>${esc(s.s)}</strong><div class="meta">${esc(s.c)}</div></td><td class="d">${esc(s.d)}<div class="meta">${esc(s.g)}</div></td>
-      <td>${sizes(s,b[s.i]||{})}</td><td class="n">${fmt(s.u)}</td><td class="n"><strong>${usd(s.p)}</strong></td><td class="n meta">${s.m?usd(s.m)+'<br>'+Math.round(off(s)*100)+'% off':'–'}</td>
-      <td>${lot?'':`<button class="btn ghost" data-fill="${s.i}" style="min-height:34px;padding:4px 10px;font-size:13px;white-space:nowrap">Take all</button>`}</td></tr>`).join('')}</tbody></table></div>`;
-    tray(o);return}
-  $('#list').innerHTML='<div class="styles">'+l.map(s=>{
-    const mine=b[s.i]||{}, on=isOn(s.i);
+      <td>${sizes(s,B()[s.i]||{})}</td><td class="n">${fmt(s.u)}</td><td class="n"><strong>${usd(s.p)}</strong></td><td class="n meta">${s.m?usd(s.m)+'<br>'+Math.round(off(s)*100)+'% off':'–'}</td>
+      <td>${lot?'':`<button class="btn ghost" data-fill="${s.i}" style="min-height:34px;padding:4px 10px;font-size:13px;white-space:nowrap">Take all</button>`}</td></tr>`;
+  const card=s=>{
+    const mine=B()[s.i]||{}, on=isOn(s.i);
     return `<article class="st${on?' on':''}" data-i="${s.i}">
-    <div class="ph${s.img?'':' none'}" ${s.img?`data-zoom="${s.i}" role="img" aria-label="Photo of ${esc(s.s)}, click to enlarge" style="background-image:url('${esc(s.img)}')"`:''}>${s.img?'':`<small>${esc(s.b||o.brand)}</small><b>${esc(s.s)}</b><small>No photo yet</small>`}</div>
+    <div class="ph${s.img?'':' none'}" ${s.img?`data-zoom="${s.i}" role="img" aria-label="Photo of ${esc(s.s)}, click to enlarge"${bgA(s.img)}`:''}>${s.img?'':`<small>${esc(s.b||o.brand)}</small><b>${esc(s.s)}</b><small>No photo yet</small>`}</div>
     <div><div class="line1"><div><h3>${esc(s.d)}</h3><div class="meta">${esc(s.s)}${s.c?' · '+esc(s.c):''} · ${esc(s.g)} · sizes ${s.sys==='TBC'?'US/UK to confirm':esc(s.sys)}</div></div>
       <div class="price">${usd(s.p)}${s.m?`<s>MSRP ${usd(s.m)}</s><span class="off">${Math.round(off(s)*100)}% off</span>`:''}</div></div>
       ${s.img?'':`<div class="nophoto"><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent((s.b||o.brand)+' '+(s.s.length<=12?s.s+' ':'')+s.d.replace(/\(.*?\)/g,''))}" target="_blank" rel="noopener">Search images for ${esc(s.s)} ↗</a><button class="btn ghost" data-req="${s.i}" style="min-height:36px;padding:4px 12px;font-size:13px">Request photo</button><span>Outside results are not verified by NLR.</span></div>`}
       ${sizes(s,mine)}
       <div class="srow"><span><strong>${fmt(s.u)}</strong> units available</span>${lot?'':`<button class="btn ghost" data-fill="${s.i}">Take all sizes</button>`}${on?`<button class="btn ghost" data-clear="${s.i}">Clear</button>`:''}</div>
-    </div></article>`}).join('')+'</div>';
+    </div></article>`};
+  LS={key,n,l,html:filt.view==='table'?row:card};
+  const first=l.slice(0,n).map(LS.html).join('');
+  $('#list').innerHTML=(filt.view==='table'?`<div class="tw"><table class="tbl"><thead><tr><th></th><th>Style # · color</th><th>Description</th><th>Sizes: available${lot?'':' / your units'}</th><th class="n">Units</th><th class="n">Price</th><th class="n">MSRP</th><th></th></tr></thead><tbody>${first}</tbody></table></div>`
+    :'<div class="styles">'+first+'</div>')+'<p class="more" id="moreS"></p>';
+  moreTail();
   tray(o);
 }
 
@@ -313,7 +352,7 @@ const oLabel=o=>o.region==='On hand'?'On hand '+o.brand:o.ref+' '+o.region;
 const who=()=>GEN?{company:($('#bCo').value||'').trim(),email:''}:BUYER;
 const how=()=>SITE.bidHow.replace('{to}',SITE.bidEmail||'your NLR contact').replace(' from {email}',GEN?'':' from '+BUYER.email);
 function cart(){if(!D)return[];return D.offers.map(o=>{const all=!!LOT[o.id];let L=[];
-  if(all){if(o.styles.length===o.styleCount)L=o.styles.map(s=>({s,q:Object.fromEntries(s.sz.map(([,q],k)=>[k,+q||0]).filter(x=>x[1]>0))}))}
+  if(all){if(o.full&&o.styleCount<=250)L=o.styles.map(s=>({s,q:Object.fromEntries(s.sz.map(([,q],k)=>[k,+q||0]).filter(x=>x[1]>0))}))}
   else for(const[i,m]of Object.entries(bid[o.id]||{})){const q={};for(const[k,v]of Object.entries(m))if(+v>0)q[k]=+v;if(o.styles[i]&&Object.keys(q).length)L.push({s:o.styles[i],q})}
   L.forEach(l=>{l.u=Object.values(l.q).reduce((a,v)=>a+v,0);l.v=l.u*l.s.p});
   const u=all?o.units:L.reduce((a,l)=>a+l.u,0), v=all&&!L.length?null:Math.round(L.reduce((a,l)=>a+l.v,0)*100)/100;
@@ -326,6 +365,7 @@ function tray(){
   const C=cart(),T=cTot(C),o=findO(),it=o&&C.find(x=>x.o.id===o.id),w=it&&!it.all?moqMsg(o,it.u):'';
   t.innerHTML=`<div class="wrap"><div><span class="num">${fmt(T.u)}</span><small>units in your cart</small></div><div><span class="num">${fmt(T.n)}</span><small>styles</small></div><div><span class="num">${C.length}</span><small>${C.length===1?'offer':'offers'}</small></div><div><span class="num">${usd0(T.v)}${T.open?'+':''}</span><small>at offer price</small></div><div class="tb"><button class="btn ghost" id="viewCart">View cart</button><button class="btn" id="review">Review and download</button></div>${w?`<div class="warn">${w}</div>`:''}</div>`;
   t.classList.toggle('show',T.u>0);document.body.classList.toggle('hascart',T.u>0);
+  if(T.u>0&&!tray.started){tray.started=1;if(!tray.had)track('cart',C.map(x=>x.o.id).join(', '),fmt(T.u)+' units')}
 }
 function openCart(){
   const C=cart(),T=cTot(C),d=$('#dlg');
@@ -364,7 +404,8 @@ function jumpTo(id,i){
   filt={g:'All',q:'',sort:filt.sort||'units',o:o.id,view:filt.view};
   if(location.hash.slice(1)!==slug(o.id))location.hash=slug(o.id);else offer(o);
   if(i==null)return;
-  const t0=Date.now(),f=()=>{const el=document.querySelector(`#list [data-i="${i}"]`);if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}else if(Date.now()-t0<1500)requestAnimationFrame(f)};
+  const t0=Date.now(),f=()=>{let el=document.querySelector(`#list [data-i="${i}"]`);if(!el&&LS.l){moreStyles(i);el=document.querySelector(`#list [data-i="${i}"]`)}
+    if(el){el.scrollIntoView({block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1700)}else if(Date.now()-t0<15000)setTimeout(f,120)};
   setTimeout(f,60);
 }
 
@@ -377,21 +418,21 @@ function route(){
   scrollTo(0,0);
 }
 
-const zoom=(o,i)=>{const s=o.styles[i];if(!s||!s.img)return;$('#lbI').src=s.img;$('#lbI').alt='Photo of '+s.s;$('#lbC').innerHTML=`<b>${esc(s.d)}</b><br>${esc(s.b||o.brand)} · ${esc(s.s)}${s.c?' · '+esc(s.c):''} · ${usd(s.p)}<br>Photo for reference only. The manifest governs.`;$('#lb').showModal()};
+const zoom=(o,i)=>{const s=o.styles[i];if(!s||!s.img)return;$('#lbI').src=pic(s.img);$('#lbI').alt='Photo of '+s.s;$('#lbC').innerHTML=`<b>${esc(s.d)}</b><br>${esc(s.b||o.brand)} · ${esc(s.s)}${s.c?' · '+esc(s.c):''} · ${usd(s.p)}<br>Photo for reference only. The manifest governs.`;$('#lb').showModal()};
 app.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]'); if(go){location.hash=go.dataset.go;return}
   const hit=e.target.closest('.hit'); if(hit){pendQ=hit.dataset.q;return}
   const o=findO(); if(!o)return;
   const z=e.target.closest('[data-zoom]'); if(z){zoom(o,z.dataset.zoom);return}
   const g=e.target.closest('[data-g]'); if(g){filt.g=g.dataset.g;offer(o);return}
-  const f=e.target.closest('[data-fill]'); if(f){const s=o.styles[f.dataset.fill];(bid[o.id]??={})[f.dataset.fill]=Object.fromEntries(s.sz.map(([,q],k)=>[k,q]));renderStyles(o);return}
-  const c=e.target.closest('[data-clear]'); if(c){delete bid[o.id][c.dataset.clear];renderStyles(o);return}
+  const f=e.target.closest('[data-fill]'); if(f){const s=o.styles[f.dataset.fill];(bid[o.id]??={})[f.dataset.fill]=Object.fromEntries(s.sz.map(([,q],k)=>[k,q]));redraw(o,f.dataset.fill);return}
+  const c=e.target.closest('[data-clear]'); if(c){delete bid[o.id][c.dataset.clear];redraw(o,c.dataset.clear);return}
   if(e.target.id==='photoOnly'){filt.ph=!filt.ph;offer(o);return}
   if(e.target.id==='showUpc'){filt.upc=!filt.upc;offer(o);return}
   if(e.target.id==='viewT'){filt.view=filt.view==='table'?'':'table';offer(o);return}
   const rq=e.target.closest('[data-req]'); if(rq){rq.disabled=true;toast('Ask your NLR contact for a photo of '+o.styles[rq.dataset.req].s+'.');return}
   if(e.target.id==='takeAll'){if(LOT[o.id])delete LOT[o.id];else LOT[o.id]=1;const y=scrollY;offer(o);scrollTo(0,y);toast(LOT[o.id]?'Whole lot added to your cart.':'Whole lot removed from your cart.');return}
-  if(e.target.id==='dl'){const b=e.target;if(b.disabled)return;b.disabled=true;const t=b.textContent;b.textContent='Building manifest…';manifestXlsx(o).then(async x=>{if(!REMOTE&&dl)await dl.save({filename:x.name,data:x.blob});else saveFile(x.name,x.blob);toast('Saved '+x.name)}).catch(err=>toast(String(err))).finally(()=>{b.disabled=false;b.textContent=t});return}
+  if(e.target.id==='dl'){const b=e.target;if(b.disabled)return;b.disabled=true;const t=b.textContent;b.textContent='Building manifest…';manifestXlsx(o).then(async x=>{if(!REMOTE&&dl)await dl.save({filename:x.name,data:x.blob});else saveFile(x.name,x.blob);toast('Saved '+x.name);track('manifest',o.id)}).catch(err=>toast(String(err))).finally(()=>{b.disabled=false;b.textContent=t});return}
 });
 app.addEventListener('input',e=>{
   const o=findO(); if(!o)return;
@@ -449,7 +490,7 @@ const getRef=()=>{if(curRef)return Promise.resolve(curRef);const C=cart();if(!C.
 const XL_SRC='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
 let xlP=null;
 const loadXL=()=>xlP||(xlP=new Promise((ok,no)=>{if(window.ExcelJS)return ok(window.ExcelJS);const s=document.createElement('script');s.src=XL_SRC;s.onload=()=>window.ExcelJS?ok(window.ExcelJS):no('Excel builder did not load.');s.onerror=()=>{xlP=null;no('Could not load the Excel builder. Check your connection and try again.')};document.head.append(s)}));
-const toPng=src=>new Promise(ok=>{if(!src)return ok(null);const i=new Image();i.onload=()=>{const S=180,c=document.createElement('canvas');c.width=S;c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);const k=Math.min((S-12)/i.width,(S-12)/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,(S-w)/2,(S-h)/2,w,h);ok(c.toDataURL('image/png').split(',')[1])};i.onerror=()=>ok(null);i.src=src});
+const toPng=src=>new Promise(ok=>{if(!src)return ok(null);src=pic(src);const i=new Image();i.onload=()=>{const S=180,c=document.createElement('canvas');c.width=S;c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);const k=Math.min((S-12)/i.width,(S-12)/i.height),w=i.width*k,h=i.height*k;x.drawImage(i,(S-w)/2,(S-h)/2,w,h);ok(c.toDataURL('image/png').split(',')[1])};i.onerror=()=>ok(null);i.src=src});
 const ALPHA=['XXS','XS','S','M','L','XL','XXL','2XL','XXXL','3XL','4XL'];
 const zKey=z=>{const n=parseFloat(z);if(ALPHA.includes(z))return[1,ALPHA.indexOf(z)];if(!isNaN(n)&&/^\d/.test(z))return[/[a-z]/i.test(z)?2:0,n];return[3,0]};
 const zCmp=(a,b)=>{const x=zKey(a),y=zKey(b);return x[0]-y[0]||x[1]-y[1]||String(a).localeCompare(String(b))};
@@ -546,6 +587,7 @@ async function bidXlsx(ref){
 // ===== Manifest (.xlsx): every style of one offer, no bid needed. MANIFEST (sizes across) + UPC (one row per size). =====
 async function manifestXlsx(o){
   const X=await loadXL(),today=new Date(),day=today.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  if(REMOTE)await loadOffer(o);
   let rest=o.rest||[];
   if(!rest.length&&o.styles.length<o.styleCount){
     if(!REMOTE)throw'The full manifest loads only on a live link.';
@@ -572,7 +614,7 @@ async function manifestXlsx(o){
   ws.getCell(T,2).value='TOTAL';ws.getCell(T,2).alignment={horizontal:'left',vertical:'middle'};
   const zt={};S.forEach(s=>s.sz.forEach(([z,q])=>{zt[z]=(zt[z]||0)+q}));
   for(let c=cS;c<=cV;c++){const res=c===cT?TU:c===cV?TV:zt[sizes[c-cS]]||0;ws.getCell(T,c).value={formula:`SUBTOTAL(109,${CL(c)}${D0}:${CL(c)}${dEnd})`,result:res};ws.getCell(T,c).numFmt=c===cV?'"$"#,##0.00':'#,##0'}
-  const pngs=anyPic?await Promise.all(S.map(s=>toPng(s.img))):[], bl={style:'thin',color:{argb:XS.BLUE}};
+  const pngs=anyPic?await Promise.all(S.map((s,i)=>i<300?toPng(s.img):null)):[], bl={style:'thin',color:{argb:XS.BLUE}};
   S.forEach((s,i)=>{const R=D0+i,bg=XS.ROW[i%2],by=Object.fromEntries(s.sz);ws.getRow(R).height=pngs[i]?64:18;
     const vals=[null,...(multiB?[s.b]:[]),s.s,s.c,s.d,s.g,s.p,s.m||null,...sizes.map(z=>by[z]||null),{formula:`SUM(${CL(cS)}${R}:${CL(cE)}${R})`,result:s.u},{formula:`${CL(cP)}${R}*${CL(cT)}${R}`,result:s.u*s.p}];
     vals.forEach((v,j)=>{const c=ws.getCell(R,j+1);c.value=v;c.fill=xFill(j===0?XS.WHITE:bg);c.border=j===0?{top:bl,left:bl,bottom:bl,right:bl}:xBox;c.alignment={vertical:'middle',horizontal:j>=cP-1?'center':'left',wrapText:cols[j]==='DESCRIPTION'};c.font={size:10}});
@@ -613,9 +655,22 @@ $('#bCopy').onclick=async()=>{busy(true);try{const ref=await getRef(),r=record(r
 $('#hq').addEventListener('input',e=>{hq=e.target.value;if(!$('#hres')){const o=findO();location.hash=RK(o?o.region:region)}else homeList()});
 $('#nav').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){hq='';$('#hq').value='';location.hash=g.dataset.go}});
 addEventListener('hashchange',route);
+const warm=e=>{const c=e.target.closest&&e.target.closest('.oc[data-cover]');if(c&&D)loadOffer(D.offers.find(o=>o.id===c.dataset.cover)||{full:1}).catch(()=>{})};
+app.addEventListener('pointerover',warm,{passive:true});app.addEventListener('touchstart',warm,{passive:true});
 const fail=t=>app.innerHTML=`<div class="wrap" style="padding:60px 20px;max-width:640px"><h1 style="font-size:26px">${esc(t)}</h1><p class="note">If you were sent this link by NLR Trade, ask your NLR contact for a new one.</p></div>`;
-if(REMOTE){if(!KEY)fail('This link is not active.');else srv('getData',KEY).then(r=>{if(!r||!r.ok)return fail('This link is not active.');D=typeof r.data==='string'?JSON.parse(r.data):r.data;$('#asOf').textContent=D.asOf;BUYER={company:r.company,email:r.email||''};GEN=!BUYER.email;$('#whoName').textContent=r.company;if(!GEN)$('.who').style.display='';route()}).catch(()=>fail('Could not load offers. Refresh to try again.'))}
-else fetch('data.json').then(r=>r.json()).then(d=>{D=d;if(GEN){BUYER={company:'Generic link',email:''};}else{$('#whoName').textContent=BUYER.company;$('.who').style.display=''}$('#asOf').textContent=D.asOf;route()}).catch(()=>fail('Could not load offers.'));
+if(REMOTE){if(!KEY)fail('This link is not active.');else srv('getIndex',KEY,{dev:DEV,ref:(document.referrer||'').replace(/^https?:\/\//,'').split('/')[0]}).then(r=>{
+    if(!r||!r.ok){try{if(!KEY_URL)localStorage.removeItem('nlrK')}catch(e){}return fail('This link is not active.')}
+    try{localStorage.setItem('nlrK',KEY)}catch(e){}
+    if(KEY_URL&&history.replaceState)history.replaceState(null,'',location.pathname+location.hash);   // key kept on this device, out of the address bar
+    D=typeof r.data==='string'?JSON.parse(r.data):r.data;D.offers.forEach(o=>{o.styles=o.styles||[];o.full=false});
+    // carts saved before this version used the old style order on big offers: drop those picks once
+    try{if(localStorage.getItem('nlrV')!=='2'){for(const o of D.offers)if(o.styleCount>250){delete bid[o.id]}localStorage.setItem('nlrV','2');save()}}catch(e){}
+    $('#asOf').textContent=D.asOf;BUYER={company:r.company,email:r.email||''};GEN=!BUYER.email;$('#whoName').textContent=r.company;if(!GEN)$('.who').style.display='';
+    const inCart=D.offers.filter(o=>bid[o.id]&&Object.keys(bid[o.id]).length||LOT[o.id]);tray.had=inCart.length>0;   // a cart from an earlier visit is not a new cart
+    route();
+    // offers already in the cart: load them so the cart totals are complete
+    Promise.all(inCart.map(o=>loadOffer(o).catch(()=>{}))).then(()=>{if(inCart.length){tray();const o=findO();if(o&&o.full&&$('#list'))renderStyles(o)}})}).catch(()=>fail('Could not load offers. Refresh to try again.'))}
+else fetch('data.json').then(r=>r.json()).then(d=>{D=d;D.offers.forEach(o=>{o.full=true});if(GEN){BUYER={company:'Generic link',email:''};}else{$('#whoName').textContent=BUYER.company;$('.who').style.display=''}$('#asOf').textContent=D.asOf;route()}).catch(()=>fail('Could not load offers.'));
 }
 </script>
 </body>
