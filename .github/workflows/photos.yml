@@ -1,0 +1,60 @@
+# Unpacks a photo batch sent by the Hub's publish script.
+# The script pushes branch photo-incoming = main + incoming/<batch>.zip (one upload instead of one per photo).
+# This job copies the photos into p/ on main, deletes photo-incoming and asks GitHub Pages to rebuild.
+name: Unpack site photos
+on:
+  push:
+    branches: [photo-incoming]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: site-photos
+  cancel-in-progress: false
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Unpack the batch into p/
+        run: |
+          git fetch --depth 1 origin "$GITHUB_SHA"
+          mkdir -p /tmp/in
+          for z in $(git ls-tree --name-only "$GITHUB_SHA" incoming/ | grep '\.zip$'); do
+            git show "$GITHUB_SHA:$z" > "/tmp/in/$(basename "$z")"
+          done
+          python3 - <<'PY'
+          import glob, json, os, re, zipfile
+          ok = re.compile(r'^p/[a-z0-9][a-z0-9/_.-]*\.(jpg|png|webp)$')
+          n = 0
+          for z in sorted(glob.glob('/tmp/in/*.zip')):
+              with zipfile.ZipFile(z) as f:
+                  m = json.loads(f.read('map.json'))   # entry name -> site path
+                  for entry, path in m.items():
+                      if not ok.match(path) or '..' in path:
+                          print('skipped bad path', path); continue
+                      os.makedirs(os.path.dirname(path), exist_ok=True)
+                      with open(path, 'wb') as out: out.write(f.read(entry))
+                      n += 1
+          print('photos written:', n)
+          open('/tmp/count', 'w').write(str(n))
+          PY
+      - name: Commit to main
+        run: |
+          git config user.name "NLR Trade"
+          git config user.email "215908011+KasperTheFriendly@users.noreply.github.com"
+          git add p/
+          if git diff --cached --quiet; then echo "nothing new"; else
+            git commit -q -m "Site photos: $(cat /tmp/count) from batch"
+            for i in 1 2 3 4; do git push origin HEAD:main && break; git pull --rebase -q origin main; sleep 3; done
+          fi
+      - name: Clear the batch and rebuild the site
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push origin --delete photo-incoming || true
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
