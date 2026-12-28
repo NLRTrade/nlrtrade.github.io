@@ -42,8 +42,6 @@ header.top .wrap{display:flex;align-items:center;gap:8px 18px;min-height:56px;fl
 .oc{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);text-decoration:none;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .oc:hover{border-color:var(--g);transform:translateY(-2px)}
 .pics{display:grid;background:var(--ph);aspect-ratio:4/3;border-bottom:1px solid var(--line)}
-.pics div{background:var(--ph) center/contain no-repeat}
-.pics div{background-size:82% auto}
 .pics.nopic{display:grid;place-content:center;justify-items:center;text-align:center;gap:10px;background:#fff;color:#1F3864}.pics.nopic b{font:600 28px/1.1 'Space Grotesk';letter-spacing:.06em;text-transform:uppercase;padding:0 14px}.pics.nopic i{display:block;width:44px;height:3px;background:#2F5597;border-radius:2px}
 .oc .body{padding:12px 14px 14px;display:grid;gap:4px}
 .oc .l2{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:14px;color:var(--mut)}.oc .l2 b{font:500 16px 'Space Grotesk';color:var(--ink)}
@@ -152,7 +150,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;padding-top:20px;padding-b
 .tbl tr.on td{background:var(--mist)}.tbl .th{width:44px;height:44px}.tbl .sizes{margin-top:0;flex-wrap:nowrap}.tbl .sz{width:46px;flex:none}.tbl .d{min-width:180px}.tbl .n{text-align:right;white-space:nowrap}
 @media(max-width:760px){.lot{grid-template-columns:1fr}.hit{grid-template-columns:48px minmax(0,1fr)}.hit .r{grid-column:2;text-align:left}}
 @media(max-width:760px){header.top{position:static}.tsearch{order:3;max-width:none;flex-basis:100%}.nav{order:2;overflow-x:auto;flex-basis:100%}.who{margin-left:auto}}
-@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.oc h3{font-size:15px}.oc .l2{font-size:12px;flex-wrap:wrap}.oc .l2 b{font-size:14px}.pics.nopic b{font-size:18px}.who{display:none}.st{grid-template-columns:96px minmax(0,1fr);gap:12px}.sz{width:54px}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.oc h3{font-size:15px}.oc .l2{font-size:12px;flex-wrap:wrap}.oc .l2 b{font-size:14px}.pics.nopic b{font-size:clamp(14px,4.6vw,18px);padding:0 8px}.who{display:none}.st{grid-template-columns:96px minmax(0,1fr);gap:12px}.sz{width:54px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -257,11 +255,10 @@ function homeList(){
     showHits(hits.length,hits.slice(0,60));return}
   ++SQ;
   const card=o=>{
-    // cover = sharpest photo in the offer, chosen at publish (under 150px: clean brand tile). Never enlarged past 1.6x.
-    const im=o.cover?{img:pic(o.cover.img),fit:o.cover.px>=300?'82% auto':`min(82%,${Math.round(o.cover.px*1.6)}px) auto`}:null;
+    // Every card shows the brand name, not a photo (Amir, Dec 28). Product photos start inside the offer.
     const sub=r==='On hand'?`${pl(o.styleCount,'style')} · ${fmt(o.units)} units`:`#${esc(o.ref)} · ${fmt(o.units)} units`;
     const terms=r==='On hand'?'Ships now':`MOQ ${esc(o.moq)} · ${esc(o.lead)}`;
-    return `<a class="oc" data-cover="${esc(o.id)}" href="#${slug(o.id)}">${im?`<div class="pics"><div${bgA(im.img)} style="background-size:${im.fit}"></div></div>`:`<div class="pics nopic" aria-hidden="true"><b>${esc(o.brand==='Multi'?o.title.split(' · ')[0]:o.brand)}</b><i></i></div>`}<div class="body">
+    return `<a class="oc" data-cover="${esc(o.id)}" href="#${slug(o.id)}"><div class="pics nopic" aria-hidden="true"><b>${esc(o.brand==='Multi'?o.title.split(' · ')[0]:o.brand)}</b><i></i></div><div class="body">
       <h3>${esc(title(o))}${badges(o)}</h3>
       <div class="l2"><span>${sub}</span></div>
       <div class="l2"><span>${terms}</span><b>${pr(o)}</b></div></div></a>`};
